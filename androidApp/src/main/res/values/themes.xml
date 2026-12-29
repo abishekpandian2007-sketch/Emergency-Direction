@@ -2,14 +2,14 @@
 <resources>
     <!-- Base Material 3 Application Theme -->
     <style name="Theme.EmergencyDirection" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">#FFFFFF</item>
+        <item name="android:windowBackground">#F7F5F0</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
-    <!-- Android 16 System Splash Screen API Theme (Dark Default for Video Handoff) -->
+    <!-- Android Core SplashScreen Theme (Matching Light Background) -->
     <style name="Theme.EmergencyDirection.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#0E1118</item>
+        <item name="windowSplashScreenBackground">#F7F5F0</item>
         <item name="postSplashScreenTheme">@style/Theme.EmergencyDirection</item>
     </style>
 </resources>

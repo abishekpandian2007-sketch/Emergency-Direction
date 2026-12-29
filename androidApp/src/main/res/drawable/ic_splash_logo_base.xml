@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="1024dp"
+    android:height="1024dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+
+    <!-- Outer Gradient Circle (r=496, cx=512, cy=512) -->
+    <path
+        android:pathData="M 512,16 A 496,496 0 1,0 512,1008 A 496,496 0 1,0 512,16 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="0"
+                android:startY="0"
+                android:endX="1024"
+                android:endY="1024"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#E85A4C" />
+                <item android:offset="1.0" android:color="#C02B2E" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Dark Inner Circle (r=290, cx=512, cy=512) -->
+    <path
+        android:fillColor="#172033"
+        android:pathData="M 512,222 A 290,290 0 1,0 512,802 A 290,290 0 1,0 512,222 Z" />
+
+    <!-- Outer White Ring (r=248, cx=512, cy=512, stroke-width=34) -->
+    <path
+        android:strokeColor="#F2F3F5"
+        android:strokeWidth="34"
+        android:pathData="M 512,264 A 248,248 0 1,0 512,760 A 248,248 0 1,0 512,264 Z" />
+
+    <!-- Dashed Red Inner Ring (r=150, cx=512, cy=512, stroke-width=22) -->
+    <path
+        android:strokeColor="#D93A35"
+        android:strokeWidth="22"
+        android:pathData="M 512,362 A 150,150 0 1,0 512,662 A 150,150 0 1,0 512,362 Z" />
+
+    <!-- North Cardinal Block (rotate 0 at 512, 512) -->
+    <group android:pivotX="512" android:pivotY="512" android:rotation="0">
+        <path
+            android:fillColor="#D93A35"
+            android:strokeColor="#172033"
+            android:strokeWidth="22"
+            android:pathData="M 482,150 h 60 a 16,16 0 0,1 16,16 v 110 a 16,16 0 0,1 -16,16 h -60 a 16,16 0 0,1 -16,-16 v -110 a 16,16 0 0,1 16,-16 Z" />
+    </group>
+
+    <!-- East Cardinal Block (rotate 90 at 512, 512) -->
+    <group android:pivotX="512" android:pivotY="512" android:rotation="90">
+        <path
+            android:fillColor="#D93A35"
+            android:strokeColor="#172033"
+            android:strokeWidth="22"
+            android:pathData="M 482,150 h 60 a 16,16 0 0,1 16,16 v 110 a 16,16 0 0,1 -16,16 h -60 a 16,16 0 0,1 -16,-16 v -110 a 16,16 0 0,1 16,-16 Z" />
+    </group>
+
+    <!-- South Cardinal Block (rotate 180 at 512, 512) -->
+    <group android:pivotX="512" android:pivotY="512" android:rotation="180">
+        <path
+            android:fillColor="#D93A35"
+            android:strokeColor="#172033"
+            android:strokeWidth="22"
+            android:pathData="M 482,150 h 60 a 16,16 0 0,1 16,16 v 110 a 16,16 0 0,1 -16,16 h -60 a 16,16 0 0,1 -16,-16 v -110 a 16,16 0 0,1 16,-16 Z" />
+    </group>
+
+    <!-- West Cardinal Block (rotate 270 at 512, 512) -->
+    <group android:pivotX="512" android:pivotY="512" android:rotation="270">
+        <path
+            android:fillColor="#D93A35"
+            android:strokeColor="#172033"
+            android:strokeWidth="22"
+            android:pathData="M 482,150 h 60 a 16,16 0 0,1 16,16 v 110 a 16,16 0 0,1 -16,16 h -60 a 16,16 0 0,1 -16,-16 v -110 a 16,16 0 0,1 16,-16 Z" />
+    </group>
+</vector>

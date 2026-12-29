@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="1024dp"
+    android:height="1024dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+
+    <!-- Top Amber/Gold Half (North needle outer) -->
+    <path
+        android:fillColor="#F5A623"
+        android:strokeColor="#172033"
+        android:strokeWidth="18"
+        android:strokeLineJoin="round"
+        android:pathData="M 512,178 L 594,512 L 430,512 Z" />
+
+    <!-- Bottom White/Light-Gray Half (South needle outer) -->
+    <path
+        android:fillColor="#E8EBEF"
+        android:strokeColor="#172033"
+        android:strokeWidth="18"
+        android:strokeLineJoin="round"
+        android:pathData="M 512,846 L 594,512 L 430,512 Z" />
+
+    <!-- Top Highlight Half (North inner) -->
+    <path
+        android:fillColor="#FFC44D"
+        android:pathData="M 512,215 L 512,503 L 441,503 Z" />
+
+    <!-- Bottom Highlight Half (South inner) -->
+    <path
+        android:fillColor="#C3C9D2"
+        android:pathData="M 512,809 L 512,521 L 583,521 Z" />
+
+    <!-- Center Pivot Cap Circle (r=42, cx=512, cy=512) -->
+    <path
+        android:fillColor="#172033"
+        android:pathData="M 512,470 A 42,42 0 1,0 512,554 A 42,42 0 1,0 512,470 Z" />
+</vector>
