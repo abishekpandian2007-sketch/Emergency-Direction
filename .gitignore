@@ -9,6 +9,11 @@ captures
 .externalNativeBuild
 .cxx
 
+# PDF Reference Docs
+*.pdf
+docs/*.pdf
+doc/*.pdf
+
 # Secrets & Local Environment Configs
 google-services.json
 **/google-services.json
