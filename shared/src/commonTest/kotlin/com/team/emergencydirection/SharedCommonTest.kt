@@ -1,5 +1,8 @@
 package com.team.emergencydirection
 
+import com.team.emergencydirection.domain.model.*
+import com.team.emergencydirection.domain.usecase.GeoNavigationMath
+import com.team.emergencydirection.domain.usecase.OfflineRouteFallbackUseCase
 import com.team.emergencydirection.model.AssemblyPoint
 import com.team.emergencydirection.model.BlockedPath
 import com.team.emergencydirection.model.CorsCoordinate
@@ -108,5 +111,34 @@ class SharedCommonTest {
         val manager = OfflineCacheManager()
         assertNotNull(manager.cacheStatus.value.lastSyncTimestamp)
         assertEquals(2, manager.cacheStatus.value.routesCachedCount)
+    }
+
+    @Test
+    fun testGeoNavigationMathHaversineAndOffRoute() {
+        val p1 = GeoPoint(28.6139, 77.2090)
+        val p2 = GeoPoint(28.6140, 77.2091)
+        val dist = GeoNavigationMath.distanceBetweenMeters(p1, p2)
+        assertTrue(dist > 0.0)
+
+        val polyline = listOf(p1, p2)
+        val offRouteUser = GeoPoint(28.6200, 77.2200)
+        assertTrue(GeoNavigationMath.isUserOffRoute(offRouteUser, polyline, thresholdMeters = 35.0))
+        assertFalse(GeoNavigationMath.isUserOffRoute(p1, polyline, thresholdMeters = 35.0))
+    }
+
+    @Test
+    fun testOfflineRouteFallbackUseCase() {
+        val userLoc = GeoPoint(28.6128, 77.2082)
+        val safetyPlace = SafetyPlace(
+            id = "place-1",
+            name = "South Auditorium Area B",
+            category = SafetyPlaceCategory.ASSEMBLY_ZONE,
+            location = GeoPoint(28.6155, 77.2105),
+            address = "Campus South Wing"
+        )
+        val route = OfflineRouteFallbackUseCase.generateFallbackRoute(userLoc, safetyPlace, emptyList())
+        assertTrue(route.isOfflineFallback)
+        assertTrue(route.totalDistanceMeters > 0)
+        assertEquals("place-1", route.destination.id)
     }
 }
