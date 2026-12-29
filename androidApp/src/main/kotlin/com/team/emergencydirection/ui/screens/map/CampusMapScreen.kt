@@ -75,21 +75,70 @@ fun CampusMapScreen(
 
     var showLegendSheet by remember { mutableStateOf(false) }
     var isSatelliteMode by remember { mutableStateOf(false) }
+    var isCompassAutoFollowMode by remember { mutableStateOf(false) }
     var isSafeMarked by remember { mutableStateOf(false) }
     var isGoogleMapEnabled by remember { mutableStateOf(true) }
 
-    // Campus Coordinates (Springfield Academy Center)
+    // Campus Coordinates & Live GPS Position
     val campusCenter = remember { LatLng(28.6139, 77.2090) }
-    val userPosition = remember { LatLng(28.6128, 77.2082) }
+    val userPosition = remember(locationState.latitude, locationState.longitude) {
+        LatLng(locationState.latitude, locationState.longitude)
+    }
     val scienceBlock = remember { LatLng(28.6145, 77.2085) }
     val mainExitGateA = remember { LatLng(28.6152, 77.2102) }
     val assemblyZoneAreaA = remember { LatLng(28.6155, 77.2105) }
 
-    val cameraPositionState = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(campusCenter, 17.2f)
+    // Live Compass Tracker setup
+    val compassTracker = remember { com.team.emergencydirection.platform.CompassHeadingTracker(context) }
+    val compassState by compassTracker.compassState.collectAsState()
+
+    DisposableEffect(Unit) {
+        compassTracker.startTracking()
+        onDispose {
+            compassTracker.stopTracking()
+        }
     }
 
-    val mapProperties by remember(isSatelliteMode) {
+    LaunchedEffect(locationState.latitude, locationState.longitude) {
+        compassTracker.updateGpsCoordinates(locationState.latitude, locationState.longitude)
+    }
+
+    // Dynamic Live Navigation Calculation
+    val navInfo = remember(locationState.latitude, locationState.longitude, compassState.azimuthDegrees) {
+        com.team.emergencydirection.platform.EvacuationBearingCalculator.calculate(
+            userLat = locationState.latitude, userLng = locationState.longitude,
+            targetLat = assemblyZoneAreaA.latitude, targetLng = assemblyZoneAreaA.longitude,
+            azimuthDegrees = compassState.azimuthDegrees
+        )
+    }
+
+    val cameraPositionState = rememberCameraPositionState {
+        position = CameraPosition.fromLatLngZoom(userPosition, 17.5f)
+    }
+
+    // Auto-disable follow mode on user gesture
+    LaunchedEffect(cameraPositionState.isMoving) {
+        if (cameraPositionState.cameraMoveStartedReason == CameraMoveStartedReason.GESTURE) {
+            isCompassAutoFollowMode = false
+        }
+    }
+
+    // Auto-Follow Camera Logic
+    LaunchedEffect(isCompassAutoFollowMode, userPosition, compassState.azimuthDegrees) {
+        if (isCompassAutoFollowMode) {
+            val targetPos = CameraPosition.Builder()
+                .target(userPosition)
+                .zoom(18.5f)
+                .tilt(45f)
+                .bearing(compassState.azimuthDegrees)
+                .build()
+            
+            // Avoid heavy animateCamera spam by directly setting position if already close
+            cameraPositionState.position = targetPos
+        }
+    }
+
+    val mapProperties by remember(isSatelliteMode, isLocationPermissionGranted) {
         mutableStateOf(
             MapProperties(
                 mapType = if (isSatelliteMode) MapType.HYBRID else MapType.NORMAL,
@@ -281,53 +330,110 @@ fun CampusMapScreen(
             }
         }
 
-        // TOP FLOATING TURN-BY-TURN GUIDANCE BANNER
-        Surface(
-            color = Color(0xFF0D1326).copy(alpha = 0.94f),
-            shape = RoundedCornerShape(24.dp),
-            shadowElevation = 10.dp,
+        // TOP FLOATING TURN-BY-TURN GUIDANCE BANNER WITH LIVE COMPASS & GPS STATUS
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 12.dp)
-                .align(Alignment.TopCenter)
+                .align(Alignment.TopCenter),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
+            Surface(
+                color = Color(0xFF0D1326).copy(alpha = 0.94f),
+                shape = RoundedCornerShape(24.dp),
+                shadowElevation = 10.dp,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Surface(
-                    color = Color(0xFF10B981),
-                    shape = CircleShape,
-                    modifier = Modifier.size(42.dp)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.Navigation,
-                            contentDescription = "Turn Direction",
-                            tint = Color.White,
-                            modifier = Modifier.size(24.dp)
+                    val arrowRotation by androidx.compose.animation.core.animateFloatAsState(
+                        targetValue = navInfo.relativeArrowRotationDegrees,
+                        animationSpec = androidx.compose.animation.core.tween(300),
+                        label = "arrowRotation"
+                    )
+
+                    Surface(
+                        color = Color(0xFF10B981),
+                        shape = CircleShape,
+                        modifier = Modifier.size(42.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.Navigation,
+                                contentDescription = "Turn Direction",
+                                tint = Color.White,
+                                modifier = Modifier
+                                    .size(24.dp)
+                                    .androidx.compose.ui.draw.rotate(arrowRotation)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(14.dp))
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (isPrimaryBlocked) "Proceed straight past Science Block" else "Head ${navInfo.cardinalDirection} towards Main Exit",
+                            color = Color.White,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "${navInfo.distanceMeters}m remaining · ${navInfo.estimatedMinutes} min walk to ${selectedAssemblyPoint?.name ?: "Area A"}",
+                            color = Color.White.copy(alpha = 0.85f),
+                            fontSize = 11.sp,
+                            modifier = Modifier.padding(top = 2.dp)
                         )
                     }
                 }
+            }
 
-                Spacer(modifier = Modifier.width(14.dp))
-
-                Column(modifier = Modifier.weight(1f)) {
+            // COMPASS CALIBRATION WARNING
+            AnimatedVisibility(visible = !compassState.isCalibrated) {
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.padding(top = 6.dp)
+                ) {
                     Text(
-                        text = if (isPrimaryBlocked) "Proceed 50m straight past Science Block" else "Proceed 40m East towards Main Exit Gate A",
-                        color = Color.White,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "${effectiveRoute?.distanceMeters ?: 180}m remaining · ${effectiveRoute?.estimatedMinutes ?: 3} min walk to ${selectedAssemblyPoint?.name ?: "Area A"}",
-                        color = Color.White.copy(alpha = 0.75f),
+                        text = "📱 Move phone in a figure-8 to calibrate compass",
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 11.sp,
-                        modifier = Modifier.padding(top = 2.dp)
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                     )
                 }
+            }
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            // LIVE GPS STATUS PILL
+            Surface(
+                color = when {
+                    locationState.isApproximateOnly -> Color(0xFFD97706)
+                    locationState.status == GpsStatus.LOCKED -> Color(0xFF059669)
+                    locationState.status == GpsStatus.SEARCHING -> Color(0xFFD97706)
+                    else -> Color(0xFFDC2626)
+                },
+                shape = CircleShape
+            ) {
+                Text(
+                    text = when {
+                        locationState.isApproximateOnly -> "Approximate GPS (Upgrade to Precise)"
+                        locationState.status == GpsStatus.LOCKED -> "GPS Locked · ±${locationState.accuracyMeters.toInt()}m"
+                        locationState.status == GpsStatus.SEARCHING -> "Searching GPS..."
+                        locationState.status == GpsStatus.GPS_DISABLED -> "Device GPS Disabled"
+                        else -> "GPS Permission Denied"
+                    },
+                    color = Color.White,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                )
             }
         }
 
@@ -338,12 +444,28 @@ fun CampusMapScreen(
                 .padding(end = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            // Compass Navigation Mode Toggle
+            FloatingIconButton(
+                icon = androidx.compose.material.icons.Icons.Rounded.Explore,
+                contentDescription = "Compass Follow Mode",
+                containerColor = if (isCompassAutoFollowMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = if (isCompassAutoFollowMode) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                onClick = {
+                    isCompassAutoFollowMode = !isCompassAutoFollowMode
+                }
+            )
+
             // Recenter Button
             FloatingIconButton(
                 icon = Icons.Rounded.MyLocation,
                 contentDescription = "Recenter Map",
                 onClick = {
-                    cameraPositionState.position = CameraPosition.fromLatLngZoom(userPosition, 18f)
+                    val update = com.google.android.gms.maps.CameraUpdateFactory.newCameraPosition(
+                        CameraPosition.fromLatLngZoom(userPosition, 18f)
+                    )
+                    if (!isCompassAutoFollowMode) {
+                        cameraPositionState.position = CameraPosition.fromLatLngZoom(userPosition, 18f)
+                    }
                 }
             )
 
