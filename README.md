@@ -45,25 +45,25 @@
 
 ```mermaid
 graph TD
-    subgraph Shared Code (commonMain)
-        UI[Compose Multiplatform UI Screens]
-        Model[Domain Models & CORS Quality Engine]
-        Repo[Repository Interfaces & Cache Manager]
-        FakeRepo[Fake Sample Repositories - Demo Mode]
-        FirebaseRepo[Firebase Repositories - Live Mode]
-        PDF[PDF Report Exporter]
+    subgraph "Shared Code (commonMain)"
+        UI["Compose Multiplatform UI Screens"]
+        Model["Domain Models & CORS Quality Engine"]
+        Repo["Repository Interfaces & Cache Manager"]
+        FakeRepo["Fake Sample Repositories - Demo Mode"]
+        FirebaseRepo["Firebase Repositories - Live Mode"]
+        PDF["PDF Report Exporter"]
     end
 
-    subgraph Platform Layer
-        Android[androidMain / MainActivity]
-        iOS[iosMain / MainViewController]
+    subgraph "Platform Layer"
+        Android["androidMain / MainActivity"]
+        iOS["iosMain / MainViewController"]
     end
 
-    subgraph Firebase Cloud Services
-        Auth[Firebase Authentication]
-        Firestore[Cloud Firestore Database]
-        FCM[Firebase Cloud Messaging]
-        Functions[Cloud Functions - Admin FCM Engine]
+    subgraph "Firebase Cloud Services"
+        Auth["Firebase Authentication"]
+        Firestore["Cloud Firestore Database"]
+        FCM["Firebase Cloud Messaging"]
+        Functions["Cloud Functions - Admin FCM Engine"]
     end
 
     UI --> Model
@@ -131,7 +131,9 @@ graph TD
    - User roles (`student`, `teacher`, `admin`) are strictly governed and enforced by Firestore Security Rules. Users cannot set or modify their own roles in the client application.
 2. **Strict CORS Verification Rule**:
    - A coordinate is marked **CORS Verified ONLY IF**:
-     $$\text{Source} == \text{RTK\_RECEIVER} \quad \land \quad \text{FixType} == \text{RTK\_FIXED} \quad \land \quad \text{Accuracy} \le 0.05\text{m}$$
+     ```text
+     Source == RTK_RECEIVER  AND  FixType == RTK_FIXED  AND  Accuracy <= 0.05m
+     ```
    - Standard phone GPS or simulated locations are **NEVER** presented as verified CORS points and are clearly labeled **`UNVERIFIED GPS`** or **`SIMULATED DATA`**.
 3. **Safety & Data Integrity**:
    - Evacuation routes originate from admin-verified survey data only.
