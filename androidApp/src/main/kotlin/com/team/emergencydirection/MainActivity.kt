@@ -14,10 +14,16 @@ class MainActivity : ComponentActivity() {
         // Install native splash screen before onCreate
         installSplashScreen()
 
-        // Dark system bar styling for full-screen seamless #0E1118 splash video
+        // Theme-aware status & navigation bar edge-to-edge styling
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+            statusBarStyle = SystemBarStyle.auto(
+                android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT
+            ),
+            navigationBarStyle = SystemBarStyle.auto(
+                android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT
+            )
         )
 
         super.onCreate(savedInstanceState)

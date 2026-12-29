@@ -1,19 +1,23 @@
 package com.team.emergencydirection.ui.screens
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.Backpack
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.MedicalServices
+import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -22,26 +26,28 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.google.android.gms.maps.GoogleMapOptions
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.*
 import com.team.emergencydirection.model.AssemblyPoint
 import com.team.emergencydirection.model.BlockedPath
-import com.team.emergencydirection.model.CorsCoordinate
 import com.team.emergencydirection.model.DisasterAlert
-import com.team.emergencydirection.model.DisasterType
 import com.team.emergencydirection.model.EvacuationPlan
 import com.team.emergencydirection.model.EvacuationStateResolver
-import com.team.emergencydirection.model.FixType
-import com.team.emergencydirection.model.PositionSource
 import com.team.emergencydirection.model.SafeRoute
-import com.team.emergencydirection.model.SeverityLevel
 import com.team.emergencydirection.model.User
 import com.team.emergencydirection.model.UserRole
+import com.team.emergencydirection.ui.components.SpringWayfindingButton
 import com.team.emergencydirection.ui.theme.*
-import com.team.emergencydirection.ui.components.*
 
 /**
- * Material 3 Expressive Student Home Screen — Variation A (Industrial Safety Signage).
- * Features: High-contrast Wayfinding palette, full-width edge-to-edge hero,
- * giant destination typography, connected vertical stepper, and asymmetric action tiles.
+ * Modern Android 16 Material 3 Expressive Student Home Screen.
+ * Features:
+ * - Hero Status Card (28.dp rounded container, pulsing live status indicator dot, emergency status badge).
+ * - Interactive Lite-Mode Map Preview Card with "Open Full Map" chip overlay.
+ * - Vertical Connected Timeline Stepper for Step-by-Step Evacuation Guidance.
+ * - Balanced Quick Action Grid for Emergency Kit & First Aid with vector icons & chevrons.
  */
 @Composable
 fun HomeScreen(
@@ -68,10 +74,22 @@ fun HomeScreen(
     val isPrimaryBlocked = activeState.isPrimaryBlocked
     val isEmergency = activeAlert != null
 
+    // Pulse animation for status dot
+    val infiniteTransition = rememberInfiniteTransition(label = "pulse")
+    val pulseScale by infiniteTransition.animateFloat(
+        initialValue = 0.8f,
+        targetValue = 1.3f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "pulseScale"
+    )
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(WayfindingWarmOffWhite)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -81,12 +99,12 @@ fun HomeScreen(
             if (isOffline) {
                 item {
                     Surface(
-                        color = WayfindingAmber,
+                        color = MaterialTheme.colorScheme.tertiaryContainer,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "📡 Offline Mode Active — Showing Cached Firebase Data (Last Synced: ${lastCacheTime ?: "Recently"})",
-                            color = WayfindingNavy,
+                            text = "📡 Offline Mode Active — Showing Cached Data (Synced: ${lastCacheTime ?: "Recently"})",
+                            color = MaterialTheme.colorScheme.onTertiaryContainer,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -95,11 +113,11 @@ fun HomeScreen(
                 }
             }
 
-            // Full-width Hero Reaching Top Edge with 32dp Bottom Corners
+            // Hero Status Card (28.dp rounded corners)
             item {
                 Surface(
-                    color = if (isEmergency) WayfindingEmergencyRed else WayfindingNavy,
-                    shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp),
+                    color = if (isEmergency) Color(0xFFE53935) else Color(0xFF0D1326),
+                    shape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -113,27 +131,41 @@ fun HomeScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Surface(
-                                color = if (isEmergency) Color.White.copy(alpha = 0.2f) else WayfindingSafeGreen,
-                                shape = RoundedCornerShape(8.dp)
+                                color = if (isEmergency) Color.White.copy(alpha = 0.2f) else Color(0xFF10B981).copy(alpha = 0.25f),
+                                shape = RoundedCornerShape(20.dp)
                             ) {
-                                Text(
-                                    text = if (isEmergency) "EVACUATION IN PROGRESS" else "CAMPUS ALL CLEAR",
-                                    color = Color.White,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Black,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                ) {
+                                    // Animated Pulsing Status Indicator Dot
+                                    Box(
+                                        modifier = Modifier
+                                            .size(10.dp)
+                                            .scale(pulseScale)
+                                            .clip(CircleShape)
+                                            .background(if (isEmergency) Color.White else Color(0xFF10B981))
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = if (isEmergency) "EVACUATION IN PROGRESS" else "CAMPUS ALL CLEAR",
+                                        color = Color.White,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Black,
+                                        letterSpacing = 0.5.sp
+                                    )
+                                }
                             }
 
                             Text(
-                                text = "Grade 10-A",
+                                text = "${user.role.label} · ${user.classId ?: "Grade 10-A"}",
                                 color = Color.White.copy(alpha = 0.8f),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(18.dp))
 
                         if (isEmergency) {
                             Text(
@@ -150,180 +182,374 @@ fun HomeScreen(
                                 Text(
                                     text = assignedPoint?.name ?: "South Auditorium Area B",
                                     color = Color.White,
-                                    fontSize = 26.sp,
+                                    fontSize = 24.sp,
                                     fontWeight = FontWeight.Black,
                                     modifier = Modifier.weight(1f)
                                 )
-                                Text(text = "➔", color = Color.White, fontSize = 28.sp)
+                                Icon(
+                                    imageVector = Icons.Rounded.ArrowForward,
+                                    contentDescription = "Navigate",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(28.dp)
+                                )
                             }
 
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(6.dp))
 
                             Text(
                                 text = "${effectiveRoute?.distanceMeters ?: 240} meters · ${effectiveRoute?.estimatedMinutes ?: 4} min walk",
                                 color = Color.White.copy(alpha = 0.9f),
-                                fontSize = 16.sp,
+                                fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold
                             )
 
                             if (isPrimaryBlocked) {
                                 Spacer(modifier = Modifier.height(10.dp))
                                 Surface(
-                                    color = WayfindingAmber,
-                                    shape = RoundedCornerShape(8.dp),
+                                    color = Color(0xFFF59E0B),
+                                    shape = RoundedCornerShape(10.dp),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text(
-                                        text = "Rerouted via ${effectiveRoute?.name ?: "Science Block West Corridor"} due to Courtyard hazard.",
-                                        color = WayfindingNavy,
+                                        text = "Rerouted via ${effectiveRoute?.name ?: "Science Block West Corridor"} due to hazard.",
+                                        color = Color(0xFF0D1326),
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(8.dp)
+                                        modifier = Modifier.padding(10.dp)
                                     )
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(18.dp))
+                            Spacer(modifier = Modifier.height(20.dp))
 
-                            // Large Spring Action Button
                             SpringWayfindingButton(
                                 text = "START EVACUATION ➔",
                                 containerColor = Color.White,
-                                contentColor = WayfindingEmergencyRed,
+                                contentColor = Color(0xFFE53935),
                                 onClick = onStartEvacuation
                             )
                         } else {
                             Text(
-                                text = "Springfield High Campus Safe",
+                                text = "Springfield Academy Campus",
                                 color = Color.White,
-                                fontSize = 24.sp,
+                                fontSize = 22.sp,
                                 fontWeight = FontWeight.Black
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Next Scheduled Evacuation Drill: Thursday at 02:30 PM",
-                                color = Color.White.copy(alpha = 0.8f),
+                                text = "All systems operational · No active hazards reported",
+                                color = Color.White.copy(alpha = 0.75f),
                                 fontSize = 13.sp
                             )
+
+                            Spacer(modifier = Modifier.height(16.dp))
+
+                            Surface(
+                                color = Color.White.copy(alpha = 0.12f),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text(
+                                    text = "📅 Next Drill: Flash Flood Evacuation Alpha — Thursday 02:30 PM",
+                                    color = Color.White.copy(alpha = 0.9f),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                )
+                            }
                         }
                     }
                 }
             }
 
-            // Map Route Preview Card
+            // Interactive Map Preview Card
             item {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = "EVACUATION MAP PREVIEW",
-                        color = WayfindingNavy,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "EVACUATION MAP PREVIEW",
+                            color = MaterialTheme.colorScheme.primary,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.8.sp
+                        )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                        Surface(
+                            onClick = onStartEvacuation,
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primaryContainer
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            ) {
+                                Text(
+                                    text = "Open Full Map",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Icon(
+                                    imageVector = Icons.Rounded.OpenInNew,
+                                    contentDescription = "Open Map",
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
 
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        shape = RoundedCornerShape(16.dp),
+                        onClick = onStartEvacuation,
+                        shape = RoundedCornerShape(20.dp),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(160.dp)
+                            .height(170.dp)
                     ) {
-                        Canvas(modifier = Modifier.fillMaxSize()) {
-                            val w = size.width
-                            val h = size.height
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            var isLiteMapEnabled by remember { mutableStateOf(true) }
 
-                            // Campus Building Footprint
-                            drawRect(Color(0xFFCBD5E1), topLeft = Offset(w * 0.1f, h * 0.2f), size = androidx.compose.ui.geometry.Size(w * 0.3f, h * 0.5f))
-                            // Route Path
-                            drawLine(
-                                color = if (isEmergency) WayfindingEmergencyRed else WayfindingSafeGreen,
-                                start = Offset(w * 0.25f, h * 0.7f),
-                                end = Offset(w * 0.8f, h * 0.7f),
-                                strokeWidth = 8f,
-                                pathEffect = PathEffect.dashPathEffect(floatArrayOf(16f, 12f), 0f)
-                            )
-                            // User Circle
-                            drawCircle(WayfindingNavy, radius = 12f, center = Offset(w * 0.25f, h * 0.7f))
-                            // Target Point
-                            drawCircle(if (isEmergency) WayfindingEmergencyRed else WayfindingSafeGreen, radius = 14f, center = Offset(w * 0.8f, h * 0.7f))
+                            if (isLiteMapEnabled) {
+                                val campusCenter = remember { LatLng(28.6139, 77.2090) }
+                                val cameraState = rememberCameraPositionState {
+                                    position = CameraPosition.fromLatLngZoom(campusCenter, 16.5f)
+                                }
+
+                                GoogleMap(
+                                    modifier = Modifier.fillMaxSize(),
+                                    cameraPositionState = cameraState,
+                                    googleMapOptionsFactory = { GoogleMapOptions().liteMode(true) },
+                                    uiSettings = MapUiSettings(zoomControlsEnabled = false)
+                                ) {
+                                    Polyline(
+                                        points = listOf(
+                                            LatLng(28.6128, 77.2082),
+                                            LatLng(28.6135, 77.2090),
+                                            LatLng(28.6152, 77.2102)
+                                        ),
+                                        color = if (isEmergency) Color(0xFFE53935) else Color(0xFF10B981),
+                                        width = 10f
+                                    )
+                                }
+                            } else {
+                                Canvas(modifier = Modifier.fillMaxSize()) {
+                                    val w = size.width
+                                    val h = size.height
+
+                                    drawRect(Color(0xFFCBD5E1), topLeft = Offset(w * 0.12f, h * 0.2f), size = androidx.compose.ui.geometry.Size(w * 0.35f, h * 0.5f))
+                                    drawLine(
+                                        color = if (isEmergency) Color(0xFFE53935) else Color(0xFF10B981),
+                                        start = Offset(w * 0.25f, h * 0.7f),
+                                        end = Offset(w * 0.8f, h * 0.7f),
+                                        strokeWidth = 8f,
+                                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(16f, 12f), 0f)
+                                    )
+                                    drawCircle(Color(0xFF0D1326), radius = 12f, center = Offset(w * 0.25f, h * 0.7f))
+                                    drawCircle(if (isEmergency) Color(0xFFE53935) else Color(0xFF10B981), radius = 14f, center = Offset(w * 0.8f, h * 0.7f))
+                                }
+                            }
                         }
                     }
                 }
             }
 
-            // Vertical Checklist Stepper
+            // Step-by-Step Connected Timeline Stepper
             item {
                 Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                     Text(
                         text = "STEP-BY-STEP EVACUATION GUIDANCE",
-                        color = WayfindingNavy,
+                        color = MaterialTheme.colorScheme.primary,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp
+                        letterSpacing = 0.8.sp
                     )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
-                    val steps = listOf(
-                        "Proceed via ${effectiveRoute?.name ?: "Science Block Corridor"}.",
-                        "Report directly to ${assignedPoint?.name ?: "South Auditorium Area B"}.",
-                        "Check in with coordinator upon arrival."
-                    )
+                    Card(
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            val steps = listOf(
+                                Pair("Check Evacuation Route", "Proceed via ${effectiveRoute?.name ?: "Science Block Corridor"}."),
+                                Pair("Head to Exit Gate A", "Follow green CORS markers to Main Exit Gate A."),
+                                Pair("Roll Call Check-in", "Report to coordinator at ${assignedPoint?.name ?: "South Auditorium Area B"}.")
+                            )
 
-                    steps.forEachIndexed { idx, step ->
-                        Row(
-                            modifier = Modifier.padding(vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Surface(
-                                color = WayfindingNavy,
-                                shape = CircleShape,
-                                modifier = Modifier.size(26.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Text("${idx + 1}", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            steps.forEachIndexed { idx, item ->
+                                val (title, desc) = item
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.Top
+                                ) {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Surface(
+                                            color = MaterialTheme.colorScheme.primary,
+                                            shape = CircleShape,
+                                            modifier = Modifier.size(28.dp)
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Text(
+                                                    text = "${idx + 1}",
+                                                    color = MaterialTheme.colorScheme.onPrimary,
+                                                    fontSize = 12.sp,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                            }
+                                        }
+
+                                        if (idx < steps.size - 1) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .width(2.dp)
+                                                    .height(32.dp)
+                                                    .background(MaterialTheme.colorScheme.outlineVariant)
+                                            )
+                                        }
+                                    }
+
+                                    Spacer(modifier = Modifier.width(14.dp))
+
+                                    Column(modifier = Modifier.padding(bottom = if (idx < steps.size - 1) 12.dp else 0.dp)) {
+                                        Text(
+                                            text = title,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Text(
+                                            text = desc,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            fontSize = 12.sp,
+                                            modifier = Modifier.padding(top = 2.dp)
+                                        )
+                                    }
                                 }
                             }
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Text(step, color = WayfindingNavy, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                         }
                     }
                 }
             }
 
-            // Asymmetric Action Tiles (65% / 35%)
+            // Quick Action Grid (Emergency Kit & First Aid)
             item {
                 Spacer(modifier = Modifier.height(16.dp))
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Card(
                         onClick = onNavigateToKit,
-                        colors = CardDefaults.cardColors(containerColor = WayfindingNavy),
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.weight(0.65f)
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                        shape = RoundedCornerShape(20.dp),
+                        modifier = Modifier.weight(1f)
                     ) {
-                        Column(modifier = Modifier.padding(14.dp)) {
-                            Text("EMERGENCY KIT", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Black)
-                            Text("7-Item Evacuation Checklist", color = Color.White.copy(alpha = 0.8f), fontSize = 10.sp)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.secondary,
+                                modifier = Modifier.size(40.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Backpack,
+                                        contentDescription = "Kit",
+                                        tint = MaterialTheme.colorScheme.onSecondary,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.width(12.dp))
+
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Emergency Kit",
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "7-Item Checklist",
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
+                                    fontSize = 10.sp
+                                )
+                            }
+
+                            Icon(
+                                imageVector = Icons.Rounded.ChevronRight,
+                                contentDescription = "Go",
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
                         }
                     }
 
                     Card(
                         onClick = onNavigateToFirstAid,
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.weight(0.35f)
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
+                        shape = RoundedCornerShape(20.dp),
+                        modifier = Modifier.weight(1f)
                     ) {
-                        Column(modifier = Modifier.padding(14.dp)) {
-                            Text("FIRST AID", color = WayfindingNavy, fontSize = 13.sp, fontWeight = FontWeight.Black)
-                            Text("Offline Guide", color = WayfindingNavy.copy(alpha = 0.7f), fontSize = 10.sp)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.tertiary,
+                                modifier = Modifier.size(40.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.MedicalServices,
+                                        contentDescription = "First Aid",
+                                        tint = MaterialTheme.colorScheme.onTertiary,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.width(12.dp))
+
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "First Aid",
+                                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "Offline Guide",
+                                    color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.75f),
+                                    fontSize = 10.sp
+                                )
+                            }
+
+                            Icon(
+                                imageVector = Icons.Rounded.ChevronRight,
+                                contentDescription = "Go",
+                                tint = MaterialTheme.colorScheme.onTertiaryContainer
+                            )
                         }
                     }
                 }
@@ -332,17 +558,22 @@ fun HomeScreen(
     }
 }
 
-@Preview(name = "Student Home Screen Preview")
+@Preview(name = "Student Home Screen Preview - Light")
 @Composable
-fun HomeScreenPreview() {
+fun HomeScreenPreviewLight() {
     val previewUser = User("stu-101", "asha@school.edu", "Asha Sharma", UserRole.STUDENT, "school-01")
-    val previewAlert = DisasterAlert("a-1", DisasterType.FLOOD, "Flash Flood Evacuation Warning", SeverityLevel.RED, "Water levels rising.", listOf(), "11:40 AM", 0.4)
-    val previewPoint = AssemblyPoint("p-2", "South Auditorium Area B", CorsCoordinate(28.6128, 77.2082, source = PositionSource.SIMULATED), 250, 88, listOf(), "Ms. Kapoor", "+91 98000 00000")
-    val previewRoute = SafeRoute("r-2", "Science Block West Corridor to Area B", "p-2", listOf(), 240, 4)
-    val previewBlocked = BlockedPath("b-1", "Central Courtyard Stairwell", CorsCoordinate(28.6132, 77.2086, source = PositionSource.SIMULATED), DisasterType.FLOOD, "Water accumulation.", "10:15 AM")
-    val previewPlan = EvacuationPlan("plan-1", "school-01", DisasterType.FLOOD, "Flash Flood Plan Alpha", "p-2", "r-2", blockedPathIds = listOf("b-1"), isActive = true)
 
-    MaterialExpressiveTheme(useDarkTheme = false) {
-        HomeScreen(previewUser, listOf(previewAlert), listOf(previewPlan), listOf(previewPoint), listOf(previewRoute), listOf(previewBlocked))
+    MaterialExpressiveTheme(themeMode = AppThemeMode.LIGHT) {
+        HomeScreen(previewUser, listOf(), listOf(), listOf(), listOf(), listOf())
+    }
+}
+
+@Preview(name = "Student Home Screen Preview - Dark")
+@Composable
+fun HomeScreenPreviewDark() {
+    val previewUser = User("stu-101", "asha@school.edu", "Asha Sharma", UserRole.STUDENT, "school-01")
+
+    MaterialExpressiveTheme(themeMode = AppThemeMode.DARK) {
+        HomeScreen(previewUser, listOf(), listOf(), listOf(), listOf(), listOf())
     }
 }

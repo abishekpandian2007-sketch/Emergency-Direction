@@ -3,7 +3,11 @@ package com.team.emergencydirection.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -47,6 +51,7 @@ enum class Screen(val label: String) {
     ALERT_DETAIL("Alert Detail")
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun App(
     initialTargetScreen: String? = null,
@@ -88,6 +93,7 @@ fun App(
     var selectedAlertForDetail by remember { mutableStateOf<DisasterAlert?>(null) }
     var activeDrillReport by remember { mutableStateOf<DrillReport?>(null) }
     var unauthenticatedFirstAidActive by remember { mutableStateOf(false) }
+    var showProfileSheet by remember { mutableStateOf(false) }
 
     val defaultUser = remember {
         com.team.emergencydirection.model.User(
@@ -103,6 +109,84 @@ fun App(
 
     MaterialExpressiveTheme {
         val user = authState.currentUser ?: defaultUser
+
+        if (showProfileSheet) {
+            ModalBottomSheet(
+                onDismissRequest = { showProfileSheet = false }
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        modifier = Modifier.size(64.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = user.name.take(2).uppercase(),
+                                fontSize = 22.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Text(
+                        text = user.name,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+
+                    Text(
+                        text = user.email,
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Surface(
+                        color = when (user.role) {
+                            UserRole.STUDENT -> MaterialTheme.colorScheme.primaryContainer
+                            UserRole.TEACHER -> MaterialTheme.colorScheme.tertiaryContainer
+                            UserRole.ADMIN -> MaterialTheme.colorScheme.errorContainer
+                        },
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text(
+                            text = "${user.role.label} · ${user.classId ?: "Springfield Academy"}",
+                            color = when (user.role) {
+                                UserRole.STUDENT -> MaterialTheme.colorScheme.primary
+                                UserRole.TEACHER -> MaterialTheme.colorScheme.tertiary
+                                UserRole.ADMIN -> MaterialTheme.colorScheme.error
+                            },
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    ExpressiveButton(
+                        text = "Sign Out of Account",
+                        onClick = {
+                            showProfileSheet = false
+                            coroutineScope.launch { authRepository.signOut() }
+                        },
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                }
+            }
+        }
 
         if (isSplashActive) {
             SplashScreen(onSplashFinished = { isSplashActive = false })
@@ -121,113 +205,88 @@ fun App(
             )
         } else {
             Scaffold(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .statusBarsPadding()
-                    .navigationBarsPadding(),
+                modifier = Modifier.fillMaxSize(),
                 topBar = {
                     Surface(
-                        color = MaterialTheme.colorScheme.background,
-                        shadowElevation = 2.dp
+                        color = MaterialTheme.colorScheme.surface,
+                        tonalElevation = 2.dp,
+                        shadowElevation = 1.dp
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .statusBarsPadding()
                                 .padding(horizontal = 16.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column {
-                                Text(
-                                    text = "EMERGENCY DIRECTION",
-                                    color = MaterialTheme.colorScheme.error,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Black,
-                                    letterSpacing = 1.sp
-                                )
-                                Text(
-                                    text = user.name,
-                                    color = MaterialTheme.colorScheme.onBackground,
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Surface(
-                                    color = when (user.role) {
-                                        UserRole.STUDENT -> MaterialTheme.colorScheme.primaryContainer
-                                        UserRole.TEACHER -> MaterialTheme.colorScheme.tertiaryContainer
-                                        UserRole.ADMIN -> MaterialTheme.colorScheme.errorContainer
-                                    },
-                                    shape = RoundedCornerShape(8.dp)
+                                    color = MaterialTheme.colorScheme.errorContainer,
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.size(36.dp)
                                 ) {
-                                    Text(
-                                        text = user.role.label,
-                                        color = when (user.role) {
-                                            UserRole.STUDENT -> MaterialTheme.colorScheme.primary
-                                            UserRole.TEACHER -> MaterialTheme.colorScheme.tertiary
-                                            UserRole.ADMIN -> MaterialTheme.colorScheme.error
-                                        },
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                    )
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Shield,
+                                            contentDescription = "App Shield",
+                                            tint = MaterialTheme.colorScheme.error,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
                                 }
 
-                                TextButton(
-                                    onClick = {
-                                        coroutineScope.launch { authRepository.signOut() }
+                                Column {
+                                    Text(
+                                        text = "EMERGENCY DIRECTION",
+                                        color = MaterialTheme.colorScheme.error,
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Black,
+                                        letterSpacing = 0.8.sp
+                                    )
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Text(
+                                            text = user.name,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Text(
+                                            text = "• ${user.role.label}",
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Medium
+                                        )
                                     }
-                                ) {
-                                    Text("Sign Out", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                                 }
+                            }
+
+                            IconButton(
+                                onClick = { showProfileSheet = true },
+                                modifier = Modifier.size(40.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.AccountCircle,
+                                    contentDescription = "User Profile",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(28.dp)
+                                )
                             }
                         }
                     }
                 },
                 bottomBar = {
-                    NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.background,
-                        contentColor = MaterialTheme.colorScheme.onBackground
-                    ) {
-                        val main5NavItems = listOf(Screen.HOME, Screen.ALERTS, Screen.MAP, Screen.SOS, Screen.MORE)
-
-                        main5NavItems.forEach { screen ->
-                            NavigationBarItem(
-                                selected = currentScreen == screen ||
-                                        (screen == Screen.MORE && (currentScreen == Screen.KIT || currentScreen == Screen.FIRST_AID || currentScreen == Screen.ROLL_CALL || currentScreen == Screen.ADMIN)),
-                                onClick = { currentScreen = screen },
-                                label = { Text(screen.label, fontSize = 11.sp, maxLines = 1) },
-                                icon = {
-                                    Surface(
-                                        color = if (screen == Screen.SOS) MaterialTheme.colorScheme.error else Color.Transparent,
-                                        shape = RoundedCornerShape(50)
-                                    ) {
-                                        Text(
-                                            text = when (screen) {
-                                                Screen.HOME -> "🏠"
-                                                Screen.ALERTS -> "📢"
-                                                Screen.MAP -> "🗺️"
-                                                Screen.SOS -> "🚨"
-                                                else -> "⚙️"
-                                            },
-                                            modifier = Modifier.padding(if (screen == Screen.SOS) 4.dp else 0.dp)
-                                        )
-                                    }
-                                },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = MaterialTheme.colorScheme.onSurface,
-                                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    indicatorColor = MaterialTheme.colorScheme.surfaceVariant
-                                )
-                            )
-                        }
-                    }
+                    FloatingBottomNavBar(
+                        currentScreen = currentScreen,
+                        onScreenSelected = { currentScreen = it },
+                        modifier = Modifier.navigationBarsPadding()
+                    )
                 }
             ) { innerPadding ->
                 Box(
