@@ -1,6 +1,9 @@
 package com.team.emergencydirection.ui.screens
 
+import android.location.Location
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
@@ -9,6 +12,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.MyLocation
@@ -18,34 +22,41 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.*
+import com.team.emergencydirection.location.EmergencyLocationService
+import com.team.emergencydirection.location.GpsStatus
+import com.team.emergencydirection.location.LiveLocationTracker
 import com.team.emergencydirection.model.AssemblyPoint
 import com.team.emergencydirection.model.BlockedPath
 import com.team.emergencydirection.model.DisasterAlert
 import com.team.emergencydirection.model.EvacuationPlan
 import com.team.emergencydirection.model.EvacuationStateResolver
 import com.team.emergencydirection.model.SafeRoute
+import com.team.emergencydirection.platform.CompassHeadingTracker
+import com.team.emergencydirection.platform.EvacuationBearingCalculator
 import com.team.emergencydirection.ui.components.SpringWayfindingButton
 import com.team.emergencydirection.ui.theme.*
 
 /**
  * Android 16 Material 3 Expressive Edge-to-Edge Campus Map Screen.
  * Features:
- * - Full-bleed Google Maps interactive layout with LatLng markers, evacuation Polyline & assembly Circle.
- * - Floating Turn-by-Turn Navigation banner at top.
- * - Floating map control buttons (Recenter, Map Type toggle, Legend sheet).
- * - "I AM SAFE" emerald green pill action button anchored at bottom.
- * - Interactive Compose Canvas fallback mode if Google Maps API key is empty/unconfigured.
+ * - Real-time exact GPS tracking and smooth True-North Compass rotation.
+ * - Live GPS status pill & Turn-by-Turn Navigation banner at top.
+ * - Compass Heading-Up auto-follow mode toggle.
+ * - Full-bleed Google Maps interactive layout with LatLng markers.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,15 +73,37 @@ fun CampusMapScreen(
     onTriggerSos: () -> Unit = {},
     onTogglePathBlocked: (pathId: String, isBlocked: Boolean) -> Unit = { _, _ -> }
 ) {
+    val context = LocalContext.current
+
+    // Live Location Engine
+    val locationTracker = remember { LiveLocationTracker(context) }
+    val locationState by locationTracker.locationState.collectAsState()
+
+    // Live Compass Tracker
+    val compassTracker = remember { CompassHeadingTracker(context) }
+    val compassState by compassTracker.compassState.collectAsState()
+
+    DisposableEffect(Unit) {
+        locationTracker.startTracking()
+        compassTracker.startTracking()
+        EmergencyLocationService.start(context)
+        onDispose {
+            locationTracker.stopTracking()
+            compassTracker.stopTracking()
+        }
+    }
+
+    LaunchedEffect(locationState.latitude, locationState.longitude) {
+        compassTracker.updateGpsCoordinates(locationState.latitude, locationState.longitude)
+    }
+
     val activeState = remember(activeAlerts, evacuationPlans, assemblyPoints, safeRoutes, blockedPaths) {
         EvacuationStateResolver.resolve(activeAlerts, evacuationPlans, assemblyPoints, safeRoutes, blockedPaths)
     }
 
-    val activePlan = activeState.activePlan
     val effectiveRoute = activeState.effectiveRoute
     val isPrimaryBlocked = activeState.isPrimaryBlocked
-
-    var selectedDestinationId by remember { mutableStateOf(activeState.effectiveAssemblyPoint?.pointId ?: "point-north-ground") }
+    val selectedDestinationId by remember { mutableStateOf(activeState.effectiveAssemblyPoint?.pointId ?: "point-north-ground") }
     val selectedAssemblyPoint = assemblyPoints.firstOrNull { it.pointId == selectedDestinationId } ?: activeState.effectiveAssemblyPoint
 
     var showLegendSheet by remember { mutableStateOf(false) }
@@ -88,24 +121,9 @@ fun CampusMapScreen(
     val mainExitGateA = remember { LatLng(28.6152, 77.2102) }
     val assemblyZoneAreaA = remember { LatLng(28.6155, 77.2105) }
 
-    // Live Compass Tracker setup
-    val compassTracker = remember { com.team.emergencydirection.platform.CompassHeadingTracker(context) }
-    val compassState by compassTracker.compassState.collectAsState()
-
-    DisposableEffect(Unit) {
-        compassTracker.startTracking()
-        onDispose {
-            compassTracker.stopTracking()
-        }
-    }
-
-    LaunchedEffect(locationState.latitude, locationState.longitude) {
-        compassTracker.updateGpsCoordinates(locationState.latitude, locationState.longitude)
-    }
-
     // Dynamic Live Navigation Calculation
     val navInfo = remember(locationState.latitude, locationState.longitude, compassState.azimuthDegrees) {
-        com.team.emergencydirection.platform.EvacuationBearingCalculator.calculate(
+        EvacuationBearingCalculator.calculate(
             userLat = locationState.latitude, userLng = locationState.longitude,
             targetLat = assemblyZoneAreaA.latitude, targetLng = assemblyZoneAreaA.longitude,
             azimuthDegrees = compassState.azimuthDegrees
@@ -132,8 +150,6 @@ fun CampusMapScreen(
                 .tilt(45f)
                 .bearing(compassState.azimuthDegrees)
                 .build()
-            
-            // Avoid heavy animateCamera spam by directly setting position if already close
             cameraPositionState.position = targetPos
         }
     }
@@ -203,21 +219,18 @@ fun CampusMapScreen(
                 properties = mapProperties,
                 uiSettings = uiSettings
             ) {
-                // Science Block Marker
                 Marker(
                     state = MarkerState(position = scienceBlock),
                     title = "Science Block",
                     snippet = "Building 3"
                 )
 
-                // Main Exit Gate A
                 Marker(
                     state = MarkerState(position = mainExitGateA),
                     title = "Main Exit Gate A",
                     snippet = "Primary Campus Exit"
                 )
 
-                // Safe Assembly Zone Marker & Geofence Circle
                 Marker(
                     state = MarkerState(position = assemblyZoneAreaA),
                     title = selectedAssemblyPoint?.name ?: "Safe Assembly Zone Area A",
@@ -233,7 +246,6 @@ fun CampusMapScreen(
                     strokeWidth = 4f
                 )
 
-                // Evacuation Polyline Route
                 Polyline(
                     points = listOf(
                         userPosition,
@@ -246,11 +258,10 @@ fun CampusMapScreen(
                     width = 12f
                 )
 
-                // User Position Marker
                 Marker(
                     state = MarkerState(position = userPosition),
-                    title = "You Are Here",
-                    snippet = "CORS Location Verified",
+                    title = "You Are Here (Live GPS)",
+                    snippet = "Accuracy ±${locationState.accuracyMeters.toInt()}m",
                     icon = BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE)
                 )
             }
@@ -265,7 +276,6 @@ fun CampusMapScreen(
                     val w = size.width
                     val h = size.height
 
-                    // Grid Lines
                     val strokeGrid = 2f
                     val gridStep = 80f
                     var x = 0f
@@ -279,11 +289,9 @@ fun CampusMapScreen(
                         y += gridStep
                     }
 
-                    // Buildings
                     drawRect(Color(0xFF1E293B), topLeft = Offset(w * 0.12f, h * 0.25f), size = androidx.compose.ui.geometry.Size(w * 0.35f, h * 0.25f))
                     drawRect(Color(0xFF1E293B), topLeft = Offset(w * 0.58f, h * 0.25f), size = androidx.compose.ui.geometry.Size(w * 0.32f, h * 0.2f))
 
-                    // Route Lines
                     val startPt = Offset(w * 0.3f, h * 0.72f)
                     val midPt = Offset(w * 0.55f, h * 0.72f)
                     val endPt = Offset(w * 0.82f, h * 0.5f)
@@ -302,30 +310,11 @@ fun CampusMapScreen(
                         strokeWidth = 10f
                     )
 
-                    // Assembly Zone Circle
                     drawCircle(Color(0x3310B981), radius = 60f, center = endPt)
                     drawCircle(Color(0xFF10B981), radius = 20f, center = endPt)
 
-                    // User Position
                     drawCircle(Color(0x443B82F6), radius = 40f, center = startPt)
                     drawCircle(Color(0xFF3B82F6), radius = 16f, center = startPt)
-                }
-
-                // Dev Mode Banner
-                Surface(
-                    color = Color.Black.copy(alpha = 0.75f),
-                    shape = RoundedCornerShape(20.dp),
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = 90.dp)
-                ) {
-                    Text(
-                        text = "⚡ Campus Evacuation Vector Map Preview",
-                        color = Color.White.copy(alpha = 0.9f),
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
-                    )
                 }
             }
         }
@@ -350,9 +339,9 @@ fun CampusMapScreen(
                         .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    val arrowRotation by androidx.compose.animation.core.animateFloatAsState(
+                    val arrowRotation by animateFloatAsState(
                         targetValue = navInfo.relativeArrowRotationDegrees,
-                        animationSpec = androidx.compose.animation.core.tween(300),
+                        animationSpec = tween(300),
                         label = "arrowRotation"
                     )
 
@@ -368,7 +357,7 @@ fun CampusMapScreen(
                                 tint = Color.White,
                                 modifier = Modifier
                                     .size(24.dp)
-                                    .androidx.compose.ui.draw.rotate(arrowRotation)
+                                    .rotate(arrowRotation)
                             )
                         }
                     }
@@ -446,7 +435,7 @@ fun CampusMapScreen(
         ) {
             // Compass Navigation Mode Toggle
             FloatingIconButton(
-                icon = androidx.compose.material.icons.Icons.Rounded.Explore,
+                icon = Icons.Rounded.Explore,
                 contentDescription = "Compass Follow Mode",
                 containerColor = if (isCompassAutoFollowMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
                 contentColor = if (isCompassAutoFollowMode) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
@@ -460,9 +449,6 @@ fun CampusMapScreen(
                 icon = Icons.Rounded.MyLocation,
                 contentDescription = "Recenter Map",
                 onClick = {
-                    val update = com.google.android.gms.maps.CameraUpdateFactory.newCameraPosition(
-                        CameraPosition.fromLatLngZoom(userPosition, 18f)
-                    )
                     if (!isCompassAutoFollowMode) {
                         cameraPositionState.position = CameraPosition.fromLatLngZoom(userPosition, 18f)
                     }
