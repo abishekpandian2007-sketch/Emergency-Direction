@@ -1,21 +1,35 @@
+# Gradle build outputs & caches
 *.iml
 .kotlin
 .gradle
 **/build/
-xcuserdata
-!src/**/build/
+build/
 local.properties
-google-services.json
-**/google-services.json
-.idea
-.DS_Store
 captures
 .externalNativeBuild
 .cxx
+
+# Secrets & Local Environment Configs
+google-services.json
+**/google-services.json
+*.keystore
+*.jks
+*.p12
+.env
+backend/functions/node_modules/
+node_modules/
+
+# IDE files
+.idea/
+.DS_Store
+*.swp
+*~
+
+# iOS & Xcode build artifacts
+xcuserdata
 *.xcodeproj/*
 !*.xcodeproj/project.pbxproj
 !*.xcodeproj/xcshareddata/
 !*.xcodeproj/project.xcworkspace/
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
-node_modules/
