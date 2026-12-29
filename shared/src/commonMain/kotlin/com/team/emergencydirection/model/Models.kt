@@ -13,13 +13,66 @@ data class User(
     val role: UserRole,
     val schoolId: String,
     val classId: String? = null,
-    val assignedAssemblyPointId: String? = null
+    val assignedAssemblyPointId: String? = null,
+    val isDisabled: Boolean = false
 )
 
 data class AuthState(
     val currentUser: User? = null,
     val isLoading: Boolean = false,
     val errorMessage: String? = null
+)
+
+/**
+ * Domain Model for Admin Class Management.
+ */
+data class SchoolClass(
+    val classId: String,
+    val className: String,
+    val assignedTeacherUid: String? = null,
+    val assignedTeacherName: String? = null,
+    val assignedAssemblyPointId: String? = null,
+    val studentCount: Int = 0
+)
+
+/**
+ * Domain Model for Admin User Account Management.
+ */
+data class UserManagementItem(
+    val uid: String,
+    val email: String,
+    val name: String,
+    val role: UserRole,
+    val classId: String? = null,
+    val assignedAssemblyPointId: String? = null,
+    val isDisabled: Boolean = false,
+    val createdAt: String = "Just Now"
+)
+
+/**
+ * Domain Model for CSV Bulk User Import Preview & Validation.
+ */
+data class CsvImportPreviewRow(
+    val rowNumber: Int,
+    val email: String,
+    val name: String,
+    val roleStr: String,
+    val classId: String? = null,
+    val isValid: Boolean = true,
+    val validationError: String? = null,
+    val isDuplicate: Boolean = false
+)
+
+/**
+ * Audit Log Entry for Security & Administrative Tracking.
+ */
+data class AuditLogEntry(
+    val logId: String,
+    val action: String,
+    val performedByAdminUid: String,
+    val targetUid: String,
+    val timestamp: String,
+    val details: String
 )
 
 enum class DisasterType(val label: String, val iconName: String) {

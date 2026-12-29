@@ -4,14 +4,17 @@
 School disaster evacuation app for the problem statement "Disaster Preparedness for Schools": use CORS to mark safe routes and assembly points for floods, earthquakes, cyclones and landslides. College team project (5 members).
 
 ## Stack
-- Kotlin Multiplatform with Compose Multiplatform (shared UI)
-- Android first; keep code iOS-ready (iOS builds need macOS and Xcode)
+- Kotlin Multiplatform for Android and iOS only
+- Separate native UIs: Jetpack Compose (Material 3 Expressive) on Android, SwiftUI on iOS
+- Same logic and workflow on both; iOS builds need macOS and Xcode
 - Firebase: Authentication, Firestore, Cloud Messaging, Cloud Functions
 
 ## Structure and code
-- Screens, models and business logic go in `commonMain`.
-- Platform code (location, Bluetooth, notifications, maps) stays in `androidMain` / `iosMain`, behind shared interfaces.
-- Data access goes through repository interfaces. The app must show ONLY data fetched from Firebase. All sample repositories, demo role switchers, simulated data, hardcoded placeholders, and fake fallbacks are strictly removed from the production app code.
+- `shared/`: business logic, validation, routing, repositories and screen state. No UI.
+- `androidApp/`, `iosApp/`: UI and platform code, organised by feature.
+- `backend/`: Firebase functions, security rules and tests.
+- The app shows only server data (cached copies allowed offline). Test fixtures stay in test folders.
+- Call 112 and first aid text stay bundled in the app.
 - UI reference: `docs/ui.pdf`. Its "SafeHaven" name is replaced by "Emergency Direction".
 
 ## Roles
@@ -36,3 +39,18 @@ School disaster evacuation app for the problem statement "Disaster Preparedness 
 - One feature at a time. Build the Android app after each change and fix errors before moving on.
 - Report changed files and how to test.
 - Ask before adding paid services, new major dependencies or deleting files.
+
+## Git and GitHub (after every step)
+Repository: https://github.com/abishekpandian2007-sketch/Emergency-Direction
+
+After each completed step, without being asked:
+1. Build and run the tests.
+2. Check `git status` and the diff for API keys, passwords, signing keys, service account files and real student data. If found, stop and tell me.
+3. Commit with a clear message, for example `feat(map): add blocked path rerouting`.
+4. Push the current working branch to `origin`.
+5. Report the branch, commit ID and whether the push succeeded.
+
+- Work on a feature branch (such as `restructure`), never directly on `main`. Merge only when I approve.
+- If the build or tests fail, do not push. Fix first or ask me.
+- Never force-push or rewrite history.
+- If the push fails (sign-in, permission or conflict), stop and show the error. Do not discard anyone's changes.

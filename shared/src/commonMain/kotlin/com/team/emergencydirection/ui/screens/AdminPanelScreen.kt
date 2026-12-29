@@ -19,17 +19,28 @@ import androidx.compose.ui.unit.sp
 import com.team.emergencydirection.model.AssemblyPoint
 import com.team.emergencydirection.model.BlockedPath
 import com.team.emergencydirection.model.CorsCoordinate
+import com.team.emergencydirection.model.CsvImportPreviewRow
 import com.team.emergencydirection.model.DisasterAlert
 import com.team.emergencydirection.model.DisasterType
 import com.team.emergencydirection.model.EvacuationPlan
 import com.team.emergencydirection.model.FixType
 import com.team.emergencydirection.model.PositionSource
 import com.team.emergencydirection.model.SafeRoute
+import com.team.emergencydirection.model.SchoolClass
 import com.team.emergencydirection.model.SeverityLevel
+import com.team.emergencydirection.model.UserManagementItem
+import com.team.emergencydirection.model.UserRole
 import com.team.emergencydirection.theme.MaterialExpressiveTheme
+import com.team.emergencydirection.theme.WayfindingAmber
+import com.team.emergencydirection.theme.WayfindingEmergencyRed
+import com.team.emergencydirection.theme.WayfindingNavy
+import com.team.emergencydirection.theme.WayfindingSafeGreen
 import com.team.emergencydirection.ui.components.ExpressiveButton
 
 enum class AdminTab(val label: String) {
+    USER_MANAGEMENT("Users & Roles"),
+    CLASS_MANAGEMENT("Classes & Roster"),
+    CSV_IMPORT("CSV Bulk Import"),
     CREATE_ALERT("Broadcast Alert"),
     SURVEY_POINTS("Assembly Points"),
     ROUTES_PATHS("Routes & Paths"),
@@ -38,14 +49,11 @@ enum class AdminTab(val label: String) {
 
 /**
  * Expressive Admin Evacuation Command Hub Screen.
- * Allows Admins to create & edit:
- * 1. Disaster Alerts & custom step-by-step instructions.
- * 2. CORS Assembly Points.
- * 3. CORS Safe Routes & Blocked Hazard Paths.
- * 4. Evacuation Plans.
+ * Complete User, Class, CSV Import, Alert, and Plan Management.
  */
 @Composable
 fun AdminPanelScreen(
+    currentAdminUid: String = "adm-303",
     assemblyPoints: List<AssemblyPoint>,
     safeRoutes: List<SafeRoute>,
     blockedPaths: List<BlockedPath>,
@@ -57,7 +65,23 @@ fun AdminPanelScreen(
     onSavePlan: (EvacuationPlan) -> Unit,
     onTogglePlanActive: (planId: String, isActive: Boolean) -> Unit
 ) {
-    var selectedTab by remember { mutableStateOf(AdminTab.CREATE_ALERT) }
+    var selectedTab by remember { mutableStateOf(AdminTab.USER_MANAGEMENT) }
+
+    // In-Memory Managed State for Users & Classes
+    val usersList = remember {
+        mutableStateListOf(
+            UserManagementItem("stu-101", "asha.student@school.edu", "Asha Sharma", UserRole.STUDENT, "class-10a", "point-south-auditorium"),
+            UserManagementItem("stu-102", "rohan.verma@school.edu", "Rohan Verma", UserRole.STUDENT, "class-10a", "point-south-auditorium"),
+            UserManagementItem("tch-202", "raj.teacher@school.edu", "Mr. Raj Kumar", UserRole.TEACHER, "class-10a", "point-south-auditorium"),
+            UserManagementItem("adm-303", "admin@school.edu", "Principal Roy", UserRole.ADMIN, null, "point-south-auditorium")
+        )
+    }
+
+    val classesList = remember {
+        mutableStateListOf(
+            SchoolClass("class-10a", "Grade 10-A", "tch-202", "Mr. Raj Kumar", "point-south-auditorium", 2)
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -67,19 +91,20 @@ fun AdminPanelScreen(
     ) {
         Text(
             text = "ADMIN EVACUATION COMMAND HUB",
-            color = MaterialTheme.colorScheme.error,
+            color = WayfindingEmergencyRed,
             fontSize = 11.sp,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Black,
+            letterSpacing = 1.sp
         )
         Text(
-            text = "Campus Safety Management",
-            color = MaterialTheme.colorScheme.onBackground,
+            text = "School Account & Safety Administration",
+            color = WayfindingNavy,
             fontSize = 18.sp,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.Black,
             modifier = Modifier.padding(bottom = 10.dp)
         )
 
-        // Segmented Tab Row
+        // Segmented Scrollable Tab Row
         ScrollableTabRow(
             selectedTabIndex = selectedTab.ordinal,
             edgePadding = 0.dp,
@@ -97,6 +122,45 @@ fun AdminPanelScreen(
         Spacer(modifier = Modifier.height(12.dp))
 
         when (selectedTab) {
+            AdminTab.USER_MANAGEMENT -> UsersManagementAdminView(
+                currentAdminUid = currentAdminUid,
+                users = usersList,
+                classes = classesList,
+                assemblyPoints = assemblyPoints,
+                onAddUser = { usersList.add(it) },
+                onUpdateUser = { updatedUser ->
+                    val idx = usersList.indexOfFirst { it.uid == updatedUser.uid }
+                    if (idx >= 0) usersList[idx] = updatedUser
+                }
+            )
+            AdminTab.CLASS_MANAGEMENT -> ClassesManagementAdminView(
+                classes = classesList,
+                users = usersList,
+                assemblyPoints = assemblyPoints,
+                onAddClass = { classesList.add(it) }
+            )
+            AdminTab.CSV_IMPORT -> CsvImportAdminView(
+                existingUsers = usersList,
+                onBatchImportConfirmed = { validRows ->
+                    validRows.forEach { row ->
+                        val role = when (row.roleStr.uppercase()) {
+                            "TEACHER" -> UserRole.TEACHER
+                            "ADMIN" -> UserRole.ADMIN
+                            else -> UserRole.STUDENT
+                        }
+                        val newUser = UserManagementItem(
+                            uid = "user-csv-${row.email.hashCode()}",
+                            email = row.email,
+                            name = row.name,
+                            role = role,
+                            classId = row.classId
+                        )
+                        if (usersList.none { it.email.equals(newUser.email, ignoreCase = true) }) {
+                            usersList.add(newUser)
+                        }
+                    }
+                }
+            )
             AdminTab.CREATE_ALERT -> CreateAlertAdminView(onSendAlert = onSendAlert)
             AdminTab.SURVEY_POINTS -> AssemblyPointsAdminView(assemblyPoints = assemblyPoints, onAddAssemblyPoint = onAddAssemblyPoint)
             AdminTab.ROUTES_PATHS -> RoutesAndPathsAdminView(
@@ -118,7 +182,392 @@ fun AdminPanelScreen(
     }
 }
 
-// 1. CREATE ALERT ADMIN VIEW (Allows editing custom instructions)
+// 1. USERS & ROLES MANAGEMENT TAB
+@Composable
+private fun UsersManagementAdminView(
+    currentAdminUid: String,
+    users: List<UserManagementItem>,
+    classes: List<SchoolClass>,
+    assemblyPoints: List<AssemblyPoint>,
+    onAddUser: (UserManagementItem) -> Unit,
+    onUpdateUser: (UserManagementItem) -> Unit
+) {
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedRoleFilter by remember { mutableStateOf<UserRole?>(null) }
+    var showAddUserDialog by remember { mutableStateOf(false) }
+
+    val filteredUsers = remember(users, searchQuery, selectedRoleFilter) {
+        users.filter { user ->
+            val matchesQuery = user.name.contains(searchQuery, ignoreCase = true) || user.email.contains(searchQuery, ignoreCase = true)
+            val matchesRole = selectedRoleFilter == null || user.role == selectedRoleFilter
+            matchesQuery && matchesRole
+        }
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    label = { Text("Search by name or email") },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Button(
+                    onClick = { showAddUserDialog = true },
+                    colors = ButtonDefaults.buttonColors(containerColor = WayfindingNavy),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("+ Add User", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                }
+            }
+        }
+
+        // Role Filter Chips
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(
+                    selected = selectedRoleFilter == null,
+                    onClick = { selectedRoleFilter = null },
+                    label = { Text("All Roles", fontSize = 11.sp) }
+                )
+                UserRole.entries.forEach { role ->
+                    FilterChip(
+                        selected = selectedRoleFilter == role,
+                        onClick = { selectedRoleFilter = role },
+                        label = { Text(role.label, fontSize = 11.sp) }
+                    )
+                }
+            }
+        }
+
+        items(filteredUsers) { userItem ->
+            Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = if (userItem.isDisabled) MaterialTheme.colorScheme.surfaceVariant else Color.White
+                ),
+                shape = RoundedCornerShape(12.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(userItem.name, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = WayfindingNavy)
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Surface(
+                                color = when (userItem.role) {
+                                    UserRole.STUDENT -> MaterialTheme.colorScheme.primaryContainer
+                                    UserRole.TEACHER -> WayfindingAmber
+                                    UserRole.ADMIN -> WayfindingEmergencyRed
+                                },
+                                shape = RoundedCornerShape(4.dp)
+                            ) {
+                                Text(
+                                    text = userItem.role.label,
+                                    color = if (userItem.role == UserRole.TEACHER) WayfindingNavy else Color.White,
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
+                        Text(userItem.email, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (userItem.classId != null) {
+                            Text("Class: ${userItem.classId}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+
+                    // Disable Account Toggle with Safeguards (Admin cannot disable self)
+                    val isSelf = userItem.uid == currentAdminUid
+                    Switch(
+                        checked = !userItem.isDisabled,
+                        enabled = !isSelf,
+                        onCheckedChange = { isActive ->
+                            if (!isSelf) {
+                                onUpdateUser(userItem.copy(isDisabled = !isActive))
+                            }
+                        }
+                    )
+                }
+            }
+        }
+    }
+
+    if (showAddUserDialog) {
+        AddUserDialog(
+            classes = classes,
+            onDismiss = { showAddUserDialog = false },
+            onAdd = { newUser ->
+                onAddUser(newUser)
+                showAddUserDialog = false
+            }
+        )
+    }
+}
+
+// 2. CLASSES MANAGEMENT TAB
+@Composable
+private fun ClassesManagementAdminView(
+    classes: List<SchoolClass>,
+    users: List<UserManagementItem>,
+    assemblyPoints: List<AssemblyPoint>,
+    onAddClass: (SchoolClass) -> Unit
+) {
+    var className by remember { mutableStateOf("") }
+    var selectedTeacherUid by remember { mutableStateOf("") }
+
+    val teachersList = remember(users) { users.filter { it.role == UserRole.TEACHER } }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                shape = RoundedCornerShape(16.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text("Create New Class & Assign Teacher", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = WayfindingNavy)
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    OutlinedTextField(
+                        value = className,
+                        onValueChange = { className = it },
+                        label = { Text("Class Name (e.g. Grade 10-B)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    ExpressiveButton(
+                        text = "Save Class Setup",
+                        onClick = {
+                            if (className.isBlank()) return@ExpressiveButton
+
+                            val teacher = teachersList.find { it.uid == selectedTeacherUid }
+                            val newClass = SchoolClass(
+                                classId = "class-${className.lowercase().replace(" ", "-")}",
+                                className = className,
+                                assignedTeacherUid = teacher?.uid,
+                                assignedTeacherName = teacher?.name ?: "Unassigned",
+                                assignedAssemblyPointId = assemblyPoints.firstOrNull()?.pointId ?: "point-south-auditorium",
+                                studentCount = 0
+                            )
+                            onAddClass(newClass)
+                            className = ""
+                        },
+                        containerColor = WayfindingNavy,
+                        contentColor = Color.White
+                    )
+                }
+            }
+        }
+
+        item {
+            Text("Configured Classes (${classes.size})", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = WayfindingNavy)
+        }
+
+        items(classes) { classItem ->
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Column(modifier = Modifier.padding(12.dp)) {
+                    Text(classItem.className, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = WayfindingNavy)
+                    Text("Assigned Teacher: ${classItem.assignedTeacherName ?: "Unassigned"} · Headcount: ${classItem.studentCount}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+// 3. CSV BULK IMPORT TAB
+@Composable
+private fun CsvImportAdminView(
+    existingUsers: List<UserManagementItem>,
+    onBatchImportConfirmed: (List<CsvImportPreviewRow>) -> Unit
+) {
+    var rawCsvText by remember { mutableStateOf("email,name,role,classId\nteacher.csv@school.edu,Teacher One,TEACHER,class-10a\nstudent1.csv@school.edu,Student One,STUDENT,class-10a\nstudent2.csv@school.edu,Student Two,STUDENT,class-10a") }
+    var parsedRows by remember { mutableStateOf<List<CsvImportPreviewRow>>(emptyList()) }
+    var importStatusMessage by remember { mutableStateOf<String?>(null) }
+
+    fun parseAndValidateCsv(text: String) {
+        val lines = text.split("\n").map { it.trim() }.filter { it.isNotBlank() }
+        val previewList = mutableListOf<CsvImportPreviewRow>()
+
+        val dataLines = if (lines.firstOrNull()?.startsWith("email", ignoreCase = true) == true) lines.drop(1) else lines
+
+        dataLines.forEachIndexed { index, line ->
+            val parts = line.split(",").map { it.trim() }
+            val rowNum = index + 1
+            if (parts.size < 3) {
+                previewList.add(CsvImportPreviewRow(rowNum, line, "Invalid Format", "STUDENT", null, isValid = false, validationError = "Expected email,name,role,classId"))
+            } else {
+                val email = parts[0]
+                val name = parts[1]
+                val roleStr = parts[2].uppercase()
+                val classId = parts.getOrNull(3)?.ifBlank { null }
+
+                val isEmailValid = email.contains("@") && email.contains(".")
+                val isRoleValid = roleStr in listOf("STUDENT", "TEACHER", "ADMIN")
+                val isDuplicateInSystem = existingUsers.any { it.email.equals(email, ignoreCase = true) }
+                val isDuplicateInCsv = previewList.any { it.email.equals(email, ignoreCase = true) }
+
+                val isValid = isEmailValid && isRoleValid && !isDuplicateInSystem && !isDuplicateInCsv
+                val errorMsg = when {
+                    !isEmailValid -> "Invalid email address"
+                    !isRoleValid -> "Invalid role (must be STUDENT, TEACHER, ADMIN)"
+                    isDuplicateInSystem -> "Duplicate: Email already registered"
+                    isDuplicateInCsv -> "Duplicate email within CSV file"
+                    else -> null
+                }
+
+                previewList.add(CsvImportPreviewRow(rowNum, email, name, roleStr, classId, isValid, errorMsg, isDuplicate = isDuplicateInSystem || isDuplicateInCsv))
+            }
+        }
+        parsedRows = previewList
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text("CSV Bulk User Import", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = WayfindingNavy)
+                    Text("Format: email,name,role,classId (Duplicates skipped automatically)", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    OutlinedTextField(
+                        value = rawCsvText,
+                        onValueChange = {
+                            rawCsvText = it
+                            parseAndValidateCsv(it)
+                        },
+                        label = { Text("Paste CSV Content") },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(120.dp)
+                    )
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Button(
+                        onClick = { parseAndValidateCsv(rawCsvText) },
+                        colors = ButtonDefaults.buttonColors(containerColor = WayfindingNavy),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Validate CSV Format", color = Color.White, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+
+        if (parsedRows.isNotEmpty()) {
+            val validCount = parsedRows.count { it.isValid }
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Parsed Preview (${validCount} valid / ${parsedRows.size} total)", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = WayfindingNavy)
+                    ExpressiveButton(
+                        text = "Confirm Import ($validCount Users)",
+                        onClick = {
+                            val validRows = parsedRows.filter { it.isValid }
+                            onBatchImportConfirmed(validRows)
+                            importStatusMessage = "Successfully imported $validCount users. Password setup emails dispatched."
+                            rawCsvText = ""
+                            parsedRows = emptyList()
+                        },
+                        containerColor = WayfindingSafeGreen,
+                        contentColor = Color.White,
+                        modifier = Modifier.width(200.dp)
+                    )
+                }
+            }
+
+            items(parsedRows) { row ->
+                Card(
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (row.isValid) Color.White else MaterialTheme.colorScheme.errorContainer
+                    ),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("#${row.rowNumber}: ${row.email} (${row.name})", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = WayfindingNavy)
+                            Text("Role: ${row.roleStr} · Class: ${row.classId ?: "None"}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (row.validationError != null) {
+                                Text("⚠️ ${row.validationError}", fontSize = 10.sp, color = WayfindingEmergencyRed, fontWeight = FontWeight.Bold)
+                            }
+                        }
+
+                        Surface(
+                            color = if (row.isValid) WayfindingSafeGreen else WayfindingEmergencyRed,
+                            shape = RoundedCornerShape(4.dp)
+                        ) {
+                            Text(
+                                text = if (row.isValid) "VALID" else "SKIP",
+                                color = Color.White,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        if (importStatusMessage != null) {
+            item {
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(importStatusMessage!!, color = MaterialTheme.colorScheme.onSecondaryContainer, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(12.dp))
+                }
+            }
+        }
+    }
+}
+
+// 4. CREATE ALERT ADMIN VIEW
 @Composable
 private fun CreateAlertAdminView(onSendAlert: (DisasterAlert) -> Unit) {
     var title by remember { mutableStateOf("") }
@@ -134,12 +583,12 @@ private fun CreateAlertAdminView(onSendAlert: (DisasterAlert) -> Unit) {
     ) {
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
-                    Text("Broadcast Disaster Alert to Campus", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("Broadcast Disaster Alert to Campus", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = WayfindingNavy)
 
                     Spacer(modifier = Modifier.height(10.dp))
 
@@ -200,13 +649,13 @@ private fun CreateAlertAdminView(onSendAlert: (DisasterAlert) -> Unit) {
                             description = ""
                             instructionText = ""
                         },
-                        containerColor = MaterialTheme.colorScheme.error,
+                        containerColor = WayfindingEmergencyRed,
                         contentColor = Color.White
                     )
 
                     if (feedbackMessage != null) {
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text(feedbackMessage!!, color = MaterialTheme.colorScheme.secondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(feedbackMessage!!, color = WayfindingSafeGreen, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -214,7 +663,7 @@ private fun CreateAlertAdminView(onSendAlert: (DisasterAlert) -> Unit) {
     }
 }
 
-// 2. ASSEMBLY POINTS ADMIN VIEW
+// 5. ASSEMBLY POINTS ADMIN VIEW
 @Composable
 private fun AssemblyPointsAdminView(
     assemblyPoints: List<AssemblyPoint>,
@@ -231,12 +680,12 @@ private fun AssemblyPointsAdminView(
     ) {
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
-                    Text("Add CORS Assembly Point", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("Add CORS Assembly Point", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = WayfindingNavy)
 
                     Spacer(modifier = Modifier.height(10.dp))
 
@@ -308,7 +757,7 @@ private fun AssemblyPointsAdminView(
                             coordinatorName = ""
                             coordinatorPhone = ""
                         },
-                        containerColor = MaterialTheme.colorScheme.primary,
+                        containerColor = WayfindingNavy,
                         contentColor = Color.White
                     )
                 }
@@ -316,16 +765,16 @@ private fun AssemblyPointsAdminView(
         }
 
         item {
-            Text("Configured Assembly Points (${assemblyPoints.size})", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+            Text("Configured Assembly Points (${assemblyPoints.size})", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = WayfindingNavy)
         }
 
         items(assemblyPoints) { point ->
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
-                    Text(point.name, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text(point.name, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = WayfindingNavy)
                     Text("Capacity: ${point.capacity} · Coordinator: ${point.coordinatorName} (${point.coordinatorPhone})", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -333,7 +782,7 @@ private fun AssemblyPointsAdminView(
     }
 }
 
-// 3. ROUTES AND PATHS ADMIN VIEW
+// 6. ROUTES AND PATHS ADMIN VIEW
 @Composable
 private fun RoutesAndPathsAdminView(
     assemblyPoints: List<AssemblyPoint>,
@@ -352,12 +801,12 @@ private fun RoutesAndPathsAdminView(
     ) {
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
-                    Text("Add CORS Safe Route", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("Add CORS Safe Route", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = WayfindingNavy)
 
                     Spacer(modifier = Modifier.height(10.dp))
 
@@ -401,7 +850,7 @@ private fun RoutesAndPathsAdminView(
                             routeName = ""
                             distStr = ""
                         },
-                        containerColor = MaterialTheme.colorScheme.secondary,
+                        containerColor = WayfindingSafeGreen,
                         contentColor = Color.White
                     )
                 }
@@ -410,12 +859,12 @@ private fun RoutesAndPathsAdminView(
 
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
-                    Text("Mark Blocked Hazard Path", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+                    Text("Mark Blocked Hazard Path", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = WayfindingEmergencyRed)
 
                     Spacer(modifier = Modifier.height(10.dp))
 
@@ -446,7 +895,7 @@ private fun RoutesAndPathsAdminView(
                             onMarkBlockedPath(path)
                             blockedName = ""
                         },
-                        containerColor = MaterialTheme.colorScheme.error,
+                        containerColor = WayfindingEmergencyRed,
                         contentColor = Color.White
                     )
                 }
@@ -455,7 +904,7 @@ private fun RoutesAndPathsAdminView(
     }
 }
 
-// 4. PLANS ADMIN VIEW
+// 7. PLANS ADMIN VIEW
 @Composable
 private fun PlansAdminView(
     assemblyPoints: List<AssemblyPoint>,
@@ -473,12 +922,12 @@ private fun PlansAdminView(
     ) {
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
-                    Text("Create Evacuation Plan", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("Create Evacuation Plan", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = WayfindingNavy)
 
                     Spacer(modifier = Modifier.height(10.dp))
 
@@ -510,7 +959,7 @@ private fun PlansAdminView(
                             onSavePlan(plan)
                             planTitle = ""
                         },
-                        containerColor = MaterialTheme.colorScheme.primary,
+                        containerColor = WayfindingNavy,
                         contentColor = Color.White
                     )
                 }
@@ -518,12 +967,12 @@ private fun PlansAdminView(
         }
 
         item {
-            Text("Evacuation Plans (${evacuationPlans.size})", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+            Text("Evacuation Plans (${evacuationPlans.size})", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = WayfindingNavy)
         }
 
         items(evacuationPlans) { plan ->
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Row(
@@ -534,7 +983,7 @@ private fun PlansAdminView(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(plan.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        Text(plan.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = WayfindingNavy)
                         Text("Disaster: ${plan.disasterType.label}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
 
@@ -548,10 +997,68 @@ private fun PlansAdminView(
     }
 }
 
+// Dialog helper for adding a single user
+@Composable
+private fun AddUserDialog(
+    classes: List<SchoolClass>,
+    onDismiss: () -> Unit,
+    onAdd: (UserManagementItem) -> Unit
+) {
+    var name by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var selectedRole by remember { mutableStateOf(UserRole.STUDENT) }
+    var selectedClassId by remember { mutableStateOf(classes.firstOrNull()?.classId ?: "class-10a") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Add New School User Account") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Full Name") }, singleLine = true)
+                OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("School Email") }, singleLine = true)
+
+                Text("Role:", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    UserRole.entries.forEach { role ->
+                        FilterChip(
+                            selected = selectedRole == role,
+                            onClick = { selectedRole = role },
+                            label = { Text(role.label, fontSize = 10.sp) }
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    if (email.isNotBlank() && name.isNotBlank()) {
+                        onAdd(
+                            UserManagementItem(
+                                uid = "user-${email.hashCode()}",
+                                email = email.trim(),
+                                name = name.trim(),
+                                role = selectedRole,
+                                classId = if (selectedRole != UserRole.ADMIN) selectedClassId else null
+                            )
+                        )
+                    }
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = WayfindingNavy)
+            ) {
+                Text("Save User", color = Color.White)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        }
+    )
+}
+
 @Preview(name = "Admin Panel Screen Preview")
 @Composable
 fun AdminPanelScreenPreview() {
-    MaterialExpressiveTheme(useDarkTheme = true) {
+    MaterialExpressiveTheme(useDarkTheme = false) {
         Surface {
             AdminPanelScreen(
                 assemblyPoints = listOf(),

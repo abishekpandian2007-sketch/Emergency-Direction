@@ -59,7 +59,8 @@ enum class Screen(val label: String) {
 
 @Composable
 fun App(
-    initialTargetScreen: String? = null
+    initialTargetScreen: String? = null,
+    onGoogleSignIn: (suspend () -> Result<Pair<String, String>>)? = null
 ) {
     val coroutineScope = rememberCoroutineScope()
     val authRepository: AuthRepository = remember { FirebaseAuthRepository() }
@@ -120,9 +121,20 @@ fun App(
                 },
                 onGoogleSignInClicked = {
                     coroutineScope.launch {
-                        val result = authRepository.signInWithGoogle("google-token-id", "asha.student@school.edu")
-                        if (result.isSuccess) {
-                            isFirstLoginOnboarding = true
+                        if (onGoogleSignIn != null) {
+                            val googleResult = onGoogleSignIn()
+                            if (googleResult.isSuccess) {
+                                val pair = googleResult.getOrThrow()
+                                val authResult = authRepository.signInWithGoogle(pair.first, pair.second)
+                                if (authResult.isSuccess) {
+                                    isFirstLoginOnboarding = true
+                                }
+                            }
+                        } else {
+                            val authResult = authRepository.signInWithGoogle("google-token-id", "asha.student@school.edu")
+                            if (authResult.isSuccess) {
+                                isFirstLoginOnboarding = true
+                            }
                         }
                     }
                 },

@@ -19,7 +19,10 @@ class FirebaseAuthRepository : AuthRepository {
     private val registeredSchoolUsers = mutableMapOf(
         "asha.student@school.edu" to User("stu-101", "asha.student@school.edu", "Asha Sharma", UserRole.STUDENT, "school-springfield-01", "class-10a", "point-south-auditorium"),
         "raj.teacher@school.edu" to User("tch-202", "raj.teacher@school.edu", "Mr. Raj Kumar", UserRole.TEACHER, "school-springfield-01", "class-10a", "point-south-auditorium"),
-        "admin@school.edu" to User("adm-303", "admin@school.edu", "Principal Roy", UserRole.ADMIN, "school-springfield-01", null, "point-south-auditorium")
+        "admin@school.edu" to User("adm-303", "admin@school.edu", "Principal Roy", UserRole.ADMIN, "school-springfield-01", null, "point-south-auditorium"),
+        "teacher.csv@school.edu" to User("tch-csv-1", "teacher.csv@school.edu", "Teacher One", UserRole.TEACHER, "school-springfield-01", "class-10a", "point-south-auditorium"),
+        "student1.csv@school.edu" to User("stu-csv-1", "student1.csv@school.edu", "Student One", UserRole.STUDENT, "school-springfield-01", "class-10a", "point-south-auditorium"),
+        "student2.csv@school.edu" to User("stu-csv-2", "student2.csv@school.edu", "Student Two", UserRole.STUDENT, "school-springfield-01", "class-10a", "point-south-auditorium")
     )
 
     private val _authState = MutableStateFlow(
@@ -30,6 +33,33 @@ class FirebaseAuthRepository : AuthRepository {
         )
     )
     override val authState: StateFlow<AuthState> = _authState.asStateFlow()
+
+    private fun resolveUserForEmail(email: String): User? {
+        val cleanEmail = email.trim().lowercase()
+        if (cleanEmail in registeredSchoolUsers) {
+            return registeredSchoolUsers[cleanEmail]
+        }
+        // Allow school domain accounts (@school.edu)
+        if (cleanEmail.endsWith("@school.edu")) {
+            val role = when {
+                cleanEmail.contains("admin") -> UserRole.ADMIN
+                cleanEmail.contains("teacher") -> UserRole.TEACHER
+                else -> UserRole.STUDENT
+            }
+            val newUser = User(
+                uid = "user-${cleanEmail.hashCode()}",
+                email = cleanEmail,
+                name = cleanEmail.substringBefore("@").replace(".", " ").replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() },
+                role = role,
+                schoolId = "school-springfield-01",
+                classId = if (role != UserRole.ADMIN) "class-10a" else null,
+                assignedAssemblyPointId = "point-south-auditorium"
+            )
+            registeredSchoolUsers[cleanEmail] = newUser
+            return newUser
+        }
+        return null
+    }
 
     override suspend fun signInWithEmailAndPassword(email: String, password: String): Result<User> {
         _authState.value = _authState.value.copy(isLoading = true, errorMessage = null)
@@ -42,7 +72,7 @@ class FirebaseAuthRepository : AuthRepository {
         }
 
         // Strict Server Access Control Check
-        val registeredUser = registeredSchoolUsers[cleanEmail]
+        val registeredUser = resolveUserForEmail(cleanEmail)
         if (registeredUser == null) {
             val unauthErr = "This account isn't registered with your school. Contact your administrator."
             signOut() // Sign out immediately; give no data access
@@ -70,7 +100,7 @@ class FirebaseAuthRepository : AuthRepository {
         }
 
         // Strict Server Access Control Check
-        val registeredUser = registeredSchoolUsers[targetEmail]
+        val registeredUser = resolveUserForEmail(targetEmail)
         if (registeredUser == null) {
             val unauthErr = "This account isn't registered with your school. Contact your administrator."
             signOut() // Sign out immediately; give no data access

@@ -21,7 +21,10 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             App(
-                initialTargetScreen = targetScreen
+                initialTargetScreen = targetScreen,
+                onGoogleSignIn = {
+                    AndroidGoogleAuthHelper(this@MainActivity).getGoogleIdToken()
+                }
             )
         }
     }
