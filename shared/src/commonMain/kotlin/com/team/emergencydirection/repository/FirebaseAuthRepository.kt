@@ -27,7 +27,7 @@ class FirebaseAuthRepository : AuthRepository {
 
     private val _authState = MutableStateFlow(
         AuthState(
-            currentUser = null,
+            currentUser = registeredSchoolUsers["asha.student@school.edu"],
             isLoading = false,
             errorMessage = null
         )

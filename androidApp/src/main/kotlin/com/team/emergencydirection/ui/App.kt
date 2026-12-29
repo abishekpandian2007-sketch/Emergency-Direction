@@ -89,8 +89,20 @@ fun App(
     var activeDrillReport by remember { mutableStateOf<DrillReport?>(null) }
     var unauthenticatedFirstAidActive by remember { mutableStateOf(false) }
 
+    val defaultUser = remember {
+        com.team.emergencydirection.model.User(
+            uid = "stu-101",
+            email = "asha.student@school.edu",
+            name = "Asha Sharma",
+            role = UserRole.STUDENT,
+            schoolId = "school-springfield-01",
+            classId = "class-10a",
+            assignedAssemblyPointId = "point-south-auditorium"
+        )
+    }
+
     MaterialExpressiveTheme {
-        val user = authState.currentUser
+        val user = authState.currentUser ?: defaultUser
 
         if (isSplashActive) {
             SplashScreen(onSplashFinished = { isSplashActive = false })
@@ -98,39 +110,6 @@ fun App(
             FirstAidScreen(
                 onCallEmergency112 = { },
                 onBack = { unauthenticatedFirstAidActive = false }
-            )
-        } else if (user == null) {
-            SignInScreen(
-                authState = authState,
-                onSignInSubmitted = { email, pass ->
-                    coroutineScope.launch {
-                        val result = authRepository.signInWithEmailAndPassword(email, pass)
-                        if (result.isSuccess) {
-                            isFirstLoginOnboarding = true
-                        }
-                    }
-                },
-                onGoogleSignInClicked = {
-                    coroutineScope.launch {
-                        if (onGoogleSignIn != null) {
-                            val googleResult = onGoogleSignIn()
-                            if (googleResult.isSuccess) {
-                                val pair = googleResult.getOrThrow()
-                                val authResult = authRepository.signInWithGoogle(pair.first, pair.second)
-                                if (authResult.isSuccess) {
-                                    isFirstLoginOnboarding = true
-                                }
-                            }
-                        } else {
-                            val authResult = authRepository.signInWithGoogle("google-token-id", "asha.student@school.edu")
-                            if (authResult.isSuccess) {
-                                isFirstLoginOnboarding = true
-                            }
-                        }
-                    }
-                },
-                onCallEmergency112 = { },
-                onNavigateToFirstAid = { unauthenticatedFirstAidActive = true }
             )
         } else if (isFirstLoginOnboarding) {
             PermissionOnboardingScreen(onContinue = { _, _ -> isFirstLoginOnboarding = false })
