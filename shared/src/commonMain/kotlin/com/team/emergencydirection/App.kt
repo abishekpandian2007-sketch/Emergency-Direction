@@ -256,7 +256,7 @@ fun App(
                             assemblyPoints = assemblyPoints,
                             safeRoutes = safeRoutes,
                             blockedPaths = blockedPaths,
-                            onNavigateToMap = { currentScreen = Screen.MAP },
+                            onStartEvacuation = { currentScreen = Screen.MAP },
                             onNavigateToKit = { currentScreen = Screen.KIT },
                             onNavigateToFirstAid = { currentScreen = Screen.FIRST_AID }
                         )
