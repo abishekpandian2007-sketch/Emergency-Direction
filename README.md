@@ -2,6 +2,7 @@
 
 [![Kotlin Multiplatform](https://img.shields.io/badge/Kotlin-Multiplatform-blue.svg)](https://kotlinlang.org/docs/multiplatform.html)
 [![Compose Multiplatform](https://img.shields.io/badge/Compose-Multiplatform-purple.svg)](https://www.jetbrains.com/lp/compose-multiplatform/)
+[![Material 3 Expressive](https://img.shields.io/badge/Material%203-Expressive%20UI-green.svg)](https://m3.material.io/)
 [![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore%20%7C%20FCM-orange.svg)](https://firebase.google.com/)
 [![GitHub Repository](https://img.shields.io/badge/GitHub-Emergency--Direction-black?logo=github)](https://github.com/abishekpandian2007-sketch/Emergency-Direction)
 
@@ -9,24 +10,34 @@
 
 ---
 
-## 🎯 Key Features by Role
+## 📱 Application Screens & Modules
 
-- 👨‍🎓 **Student**:
-  - View active disaster alerts (Flood, Earthquake, Cyclone, Landslide).
-  - Access assigned assembly point and CORS-verified safe evacuation route.
-  - View individual status and location safety updates.
-  - Offline access to core route & assembly point data.
+- 🚨 **Home & Active Alerts (`HomeScreen.kt`, `AlertsScreen.kt`, `AlertDetailScreen.kt`)**: Real-time disaster broadcasts (Flood, Earthquake, Cyclone, Landslide) with danger level indicators, affected areas, and quick evacuation triggers.
+- 🗺️ **Campus Navigation & CORS Map (`CampusMapScreen.kt`)**: High-precision interactive map rendering CORS-verified assembly points, admin-approved safe evacuation routes, and blocked hazard paths with dynamic rerouting.
+- 📋 **Teacher Roll Call (`RollCallScreen.kt`)**: Live student attendance tracking (**Safe**, **Missing**, **Injured**) with real-time class status aggregation and offline queueing.
+- 🛠️ **Admin Command Panel (`AdminPanelScreen.kt`)**: Survey assembly points using CORS/RTK receiver streams, draw evacuation paths, block hazardous stairwells/corridors, issue emergency alerts, and schedule drills.
+- 🆘 **One-Tap SOS Signal (`SosScreen.kt`)**: Rapid emergency distress call dispatch with GPS/RTK coordinate broadcast.
+- 🩺 **Offline First Aid Guide (`FirstAidScreen.kt`)**: Step-by-step verified emergency first-aid protocols for CPR, fractures, burns, and bleeding during network outages.
+- 🎒 **Disaster Emergency Kit (`EmergencyKitScreen.kt`)**: Interactive checklist for school emergency kit readiness.
+- 📊 **Drill Performance Reports (`DrillReportScreen.kt`, `PdfReportExporter.kt`)**: Evacuation speed metrics, attendance parity rates, and exportable PDF audit reports for safety compliance.
+- 🔐 **Authentication & Onboarding (`SignInScreen.kt`, `PermissionOnboardingScreen.kt`)**: Role-based access control (Student, Teacher, Admin) with location and notification permission workflows.
 
-- 👩‍🏫 **Teacher**:
-  - Conduct live class roll call attendance (Mark students as **Safe**, **Missing**, or **Injured**).
-  - Submit roll call reports to the school safety command dashboard.
-  - Receive real-time student check-in updates.
+---
 
-- 👨‍💼 **Admin**:
-  - Survey and verify assembly points using high-precision CORS/RTK GNSS receivers.
-  - Define and publish official evacuation routes.
-  - Mark blocked hazard paths (e.g. flooded stairwells, collapsed bridges) to trigger dynamic rerouting.
-  - Issue school-wide emergency alerts and schedule evacuation drills.
+## 👥 Role-Based Access Matrix
+
+| Feature / Action | 👨‍🎓 Student | 👩‍🏫 Teacher | 👨‍💼 Admin |
+| :--- | :---: | :---: | :---: |
+| **View Emergency Alerts & Active Plans** | ✅ | ✅ | ✅ |
+| **CORS Safe Route & Assembly Point Navigation** | ✅ | ✅ | ✅ |
+| **Access Offline First Aid & Emergency Kit** | ✅ | ✅ | ✅ |
+| **Send SOS Distress Signal** | ✅ | ✅ | ✅ |
+| **Take Class Roll Call (Safe/Missing/Injured)** | ❌ | ✅ | ✅ |
+| **Survey Assembly Points via CORS / RTK** | ❌ | ❌ | ✅ |
+| **Map & Publish Evacuation Routes** | ❌ | ❌ | ✅ |
+| **Mark Blocked Hazard Paths** | ❌ | ❌ | ✅ |
+| **Broadcast Emergency Alerts & Drills** | ❌ | ❌ | ✅ |
+| **Generate & Export PDF Drill Reports** | ❌ | ❌ | ✅ |
 
 ---
 
@@ -40,6 +51,7 @@ graph TD
         Repo[Repository Interfaces & Cache Manager]
         FakeRepo[Fake Sample Repositories - Demo Mode]
         FirebaseRepo[Firebase Repositories - Live Mode]
+        PDF[PDF Report Exporter]
     end
 
     subgraph Platform Layer
@@ -56,6 +68,7 @@ graph TD
 
     UI --> Model
     UI --> Repo
+    UI --> PDF
     Repo --> FakeRepo
     Repo --> FirebaseRepo
     FirebaseRepo --> Auth
@@ -106,7 +119,7 @@ graph TD
 
 /users/{userId}
   ├── uid: string, email: string, name: string
-  ├── role: string ("student" | "teacher" | "admin")  // Assigned strictly by Admin in Firestore
+  ├── role: string ("student" | "teacher" | "admin")  // Enforced strictly by Firestore Security Rules
   └── schoolId: string, classId: string
 ```
 
@@ -115,7 +128,7 @@ graph TD
 ## 🔒 Security, Safety & CORS Quality Verification Rules
 
 1. **Server-Enforced Role-Based Access**:
-   - User roles (`student`, `teacher`, `admin`) are strictly governed and enforced by Firestore Security Rules. Users cannot set or modify their own roles.
+   - User roles (`student`, `teacher`, `admin`) are strictly governed and enforced by Firestore Security Rules. Users cannot set or modify their own roles in the client application.
 2. **Strict CORS Verification Rule**:
    - A coordinate is marked **CORS Verified ONLY IF**:
      $$\text{Source} == \text{RTK\_RECEIVER} \quad \land \quad \text{FixType} == \text{RTK\_FIXED} \quad \land \quad \text{Accuracy} \le 0.05\text{m}$$
@@ -123,7 +136,7 @@ graph TD
 3. **Safety & Data Integrity**:
    - Evacuation routes originate from admin-verified survey data only.
    - Minor privacy protection: minimal data collection policy strictly maintained across student records.
-   - Core routes and assembly points function offline during connectivity blackouts.
+   - Core routes, assembly points, and first-aid resources function offline during connectivity blackouts.
 
 ---
 
@@ -163,7 +176,7 @@ firebase emulators:start
 
 ## 🧪 Test Execution & Verification
 
-- **Unit & Host Tests**: Clean passage across KMP modules.
+- **Unit & Host Tests**: Clean passage across KMP modules (`SharedLogicAndroidHostTest`, `SharedCommonTest`).
 - **Compilation**: Gradle sync & debug build verified for `:androidApp`.
 - **Secrets Audit**: 0 hardcoded secrets, private keys, or API tokens committed.
 

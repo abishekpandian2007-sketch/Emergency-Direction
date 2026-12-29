@@ -24,7 +24,7 @@ class FakeSchoolRepository : SchoolRepository {
                 elevationMeters = 215.4,
                 accuracyMeters = 0.03,
                 fixType = FixType.RTK_FIXED,
-                source = PositionSource.RTK_RECEIVER
+                source = PositionSource.SIMULATED
             ),
             capacity = 350,
             currentOccupancy = 124,
@@ -41,7 +41,7 @@ class FakeSchoolRepository : SchoolRepository {
                 elevationMeters = 218.1,
                 accuracyMeters = 0.04,
                 fixType = FixType.RTK_FIXED,
-                source = PositionSource.RTK_RECEIVER
+                source = PositionSource.SIMULATED
             ),
             capacity = 250,
             currentOccupancy = 88,
@@ -57,9 +57,9 @@ class FakeSchoolRepository : SchoolRepository {
             name = "Main Building East Exit to Area A",
             targetAssemblyPointId = "point-north-ground",
             waypoints = listOf(
-                CorsCoordinate(28.6135, 77.2088, accuracyMeters = 0.03, fixType = FixType.RTK_FIXED, source = PositionSource.RTK_RECEIVER),
-                CorsCoordinate(28.6137, 77.2089, accuracyMeters = 0.03, fixType = FixType.RTK_FIXED, source = PositionSource.RTK_RECEIVER),
-                CorsCoordinate(28.6139, 77.2090, accuracyMeters = 0.03, fixType = FixType.RTK_FIXED, source = PositionSource.RTK_RECEIVER)
+                CorsCoordinate(28.6135, 77.2088, accuracyMeters = 0.03, fixType = FixType.RTK_FIXED, source = PositionSource.SIMULATED),
+                CorsCoordinate(28.6137, 77.2089, accuracyMeters = 0.03, fixType = FixType.RTK_FIXED, source = PositionSource.SIMULATED),
+                CorsCoordinate(28.6139, 77.2090, accuracyMeters = 0.03, fixType = FixType.RTK_FIXED, source = PositionSource.SIMULATED)
             ),
             distanceMeters = 180,
             estimatedMinutes = 3,
@@ -70,8 +70,8 @@ class FakeSchoolRepository : SchoolRepository {
             name = "Science Block West Corridor to Area B",
             targetAssemblyPointId = "point-south-auditorium",
             waypoints = listOf(
-                CorsCoordinate(28.6130, 77.2084, accuracyMeters = 0.04, fixType = FixType.RTK_FIXED, source = PositionSource.RTK_RECEIVER),
-                CorsCoordinate(28.6128, 77.2082, accuracyMeters = 0.04, fixType = FixType.RTK_FIXED, source = PositionSource.RTK_RECEIVER)
+                CorsCoordinate(28.6130, 77.2084, accuracyMeters = 0.04, fixType = FixType.RTK_FIXED, source = PositionSource.SIMULATED),
+                CorsCoordinate(28.6128, 77.2082, accuracyMeters = 0.04, fixType = FixType.RTK_FIXED, source = PositionSource.SIMULATED)
             ),
             distanceMeters = 240,
             estimatedMinutes = 4,
@@ -83,9 +83,9 @@ class FakeSchoolRepository : SchoolRepository {
         BlockedPath(
             pathId = "blocked-01",
             name = "Central Courtyard Stairwell",
-            location = CorsCoordinate(28.6132, 77.2086, accuracyMeters = 8.5, fixType = FixType.SINGLE, source = PositionSource.PHONE_GPS),
+            location = CorsCoordinate(28.6132, 77.2086, accuracyMeters = 8.5, fixType = FixType.SINGLE, source = PositionSource.SIMULATED),
             hazardType = DisasterType.FLOOD,
-            description = "Water accumulation from heavy rain. Use East Stairwell instead.",
+            description = "Water accumulation from heavy rain. Path blocked; rerouted to Science Block West Corridor to Area B.",
             timestamp = "10:15 AM"
         )
     )

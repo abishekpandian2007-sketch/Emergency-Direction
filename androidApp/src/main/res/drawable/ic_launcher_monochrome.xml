@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer Shield & Assembly Perimeter -->
+    <path
+        android:pathData="M54,18 L81,28 V55 C81,75 67.5,92 54,98 C40.5,92 27,75 27,55 V28 L54,18 Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"/>
+
+    <!-- Assembly Point Core Ring -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,68m-8,0a8,8 0 1,1 16,0a8,8 0 1,1 -16,0"/>
+
+    <!-- Upward Directional Evacuation Arrow -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,30 L68,50 H59 V68 H49 V50 H40 L54,30 Z"/>
+</vector>

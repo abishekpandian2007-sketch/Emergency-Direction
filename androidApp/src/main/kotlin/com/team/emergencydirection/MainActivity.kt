@@ -12,8 +12,17 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
+        // Process Notification Launch Extras (Deep Linking from Closed App State)
+        val alertId = intent?.getStringExtra("EXTRA_ALERT_ID")
+        val targetScreen = intent?.getStringExtra("EXTRA_TARGET_SCREEN")
+
+        // Initialize Notification Channels
+        EmergencyMessagingService().createNotificationChannels(this)
+
         setContent {
-            App()
+            App(
+                initialTargetScreen = targetScreen
+            )
         }
     }
 }

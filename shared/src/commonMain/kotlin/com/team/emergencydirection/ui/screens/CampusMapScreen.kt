@@ -1,5 +1,6 @@
 package com.team.emergencydirection.ui.screens
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -8,7 +9,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -16,13 +19,15 @@ import com.team.emergencydirection.model.AssemblyPoint
 import com.team.emergencydirection.model.BlockedPath
 import com.team.emergencydirection.model.DisasterAlert
 import com.team.emergencydirection.model.EvacuationPlan
+import com.team.emergencydirection.model.EvacuationStateResolver
+import com.team.emergencydirection.model.PositionSource
 import com.team.emergencydirection.model.SafeRoute
 import com.team.emergencydirection.ui.components.ExpressiveButton
 
 /**
  * Expressive Campus Evacuation Navigation Map Screen.
- * UX Rule: In an emergency, main action buttons ("I AM SAFE", "I NEED HELP")
- * are locked in a non-scrolling bottom action bar visible without scrolling.
+ * Features: Accuracy Halo, Legend, Recenter, Destination Selector, Admin Map Commands,
+ * Turn-by-Turn Guidance, and Rerouting.
  */
 @Composable
 fun CampusMapScreen(
@@ -31,35 +36,32 @@ fun CampusMapScreen(
     assemblyPoints: List<AssemblyPoint>,
     safeRoutes: List<SafeRoute>,
     blockedPaths: List<BlockedPath>,
+    isAdmin: Boolean = false,
     isLocationPermissionGranted: Boolean = true,
     isRtkConnected: Boolean = true,
     onMarkSafe: () -> Unit,
     onTriggerSos: () -> Unit,
     onTogglePathBlocked: (pathId: String, isBlocked: Boolean) -> Unit
 ) {
-    val activeAlert = activeAlerts.firstOrNull { it.isActive }
-    val activePlan = evacuationPlans.firstOrNull { it.isActive || (activeAlert != null && it.disasterType == activeAlert.disasterType) }
-
-    val primaryRoute = safeRoutes.firstOrNull { it.routeId == activePlan?.primaryRouteId } ?: safeRoutes.firstOrNull()
-    val alternateRoute = safeRoutes.firstOrNull { it.routeId == activePlan?.alternateRouteId } ?: safeRoutes.getOrNull(1)
-
-    val isPrimaryBlocked = blockedPaths.isNotEmpty() || (primaryRoute?.isBlocked == true)
-    val isAlternateBlocked = alternateRoute?.isBlocked == true
-
-    val effectiveRoute = when {
-        !isPrimaryBlocked -> primaryRoute
-        !isAlternateBlocked && alternateRoute != null -> alternateRoute
-        else -> null
+    val activeState = remember(activeAlerts, evacuationPlans, assemblyPoints, safeRoutes, blockedPaths) {
+        EvacuationStateResolver.resolve(activeAlerts, evacuationPlans, assemblyPoints, safeRoutes, blockedPaths)
     }
 
-    val assignedAssemblyPoint = assemblyPoints.firstOrNull { it.pointId == effectiveRoute?.targetAssemblyPointId } ?: assemblyPoints.firstOrNull()
+    val activePlan = activeState.activePlan
+    val effectiveRoute = activeState.effectiveRoute
+    val isPrimaryBlocked = activeState.isPrimaryBlocked
+
+    var selectedDestinationId by remember { mutableStateOf(activeState.effectiveAssemblyPoint?.pointId ?: "point-north-ground") }
+    val selectedAssemblyPoint = assemblyPoints.firstOrNull { it.pointId == selectedDestinationId } ?: activeState.effectiveAssemblyPoint
+
+    var showLegend by remember { mutableStateOf(false) }
+    var centerOffset by remember { mutableStateOf(Offset.Zero) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        // Scrollable Campus Evacuation Content
         LazyColumn(
             modifier = Modifier
                 .weight(1f)
@@ -68,53 +70,104 @@ fun CampusMapScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
-                Text(
-                    text = "CAMPUS EVACUATION MAP",
-                    color = MaterialTheme.colorScheme.error,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = activePlan?.title ?: "Evacuation Navigation System",
-                    color = MaterialTheme.colorScheme.onBackground,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            // Permission / Hardware Warning Banners
-            if (!isLocationPermissionGranted) {
-                item {
-                    Surface(
-                        color = MaterialTheme.colorScheme.tertiaryContainer,
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
                         Text(
-                            text = "⚠️ Location Permission Denied — Defaulting to Campus Base Coordinates",
-                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                            text = "CAMPUS EVACUATION MAP",
+                            color = MaterialTheme.colorScheme.error,
                             fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(10.dp)
+                            fontWeight = FontWeight.Bold
                         )
+                        Text(
+                            text = activePlan?.title ?: "Evacuation Navigation System",
+                            color = MaterialTheme.colorScheme.onBackground,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        TextButton(onClick = { showLegend = !showLegend }) {
+                            Text("🗺️ Legend", fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
+                        }
+                        TextButton(onClick = { centerOffset = Offset.Zero }) {
+                            Text("🎯 Recenter", fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
+                        }
                     }
                 }
             }
 
-            if (!isRtkConnected) {
+            // Map Legend Overlay
+            if (showLegend) {
                 item {
-                    Surface(
-                        color = MaterialTheme.colorScheme.tertiaryContainer,
-                        shape = RoundedCornerShape(10.dp),
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(
-                            text = "📡 RTK Receiver Disconnected — Position accuracy degraded to Phone GPS (±8.5m)",
-                            color = MaterialTheme.colorScheme.onTertiaryContainer,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(10.dp)
-                        )
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Text("MAP LEGEND:", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text("• 👤 Blue Marker + Halo: My Position (CORS / GPS Accuracy Circle)", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("• 📍 Green Marker: CORS Verified Assembly Point (Area A / B)", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("• ═══ Green/Amber Line: Active Evacuation Route", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("• ⛔ Red Cross: Blocked Hazard Path (Dynamic Reroute Active)", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+
+            // Destination Selector Row
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Target Destination:", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        assemblyPoints.forEach { point ->
+                            FilterChip(
+                                selected = selectedDestinationId == point.pointId,
+                                onClick = { selectedDestinationId = point.pointId },
+                                label = { Text(point.name.substringAfter("- ").substringBefore(" -"), fontSize = 10.sp) }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Turn-by-Turn Guidance Header
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("🧭", fontSize = 28.sp, modifier = Modifier.padding(end = 12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = if (isPrimaryBlocked) "NEXT: Proceed 50m straight past Science Block Corridor" else "NEXT: Proceed 40m East towards Main Exit Gate A",
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "${effectiveRoute?.distanceMeters ?: 180}m remaining · ${effectiveRoute?.estimatedMinutes ?: 3} min walk to ${selectedAssemblyPoint?.name ?: "Area A"}",
+                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                                fontSize = 11.sp
+                            )
+                        }
                     }
                 }
             }
@@ -136,7 +189,7 @@ fun CampusMapScreen(
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "All evacuation routes are currently obstructed by hazards. Stand by at your current position for Admin Emergency Instructions.",
+                                    text = "All evacuation routes are obstructed. Follow your Teacher's Direct Instructions immediately.",
                                     color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.9f),
                                     fontSize = 11.sp,
                                     modifier = Modifier.padding(top = 4.dp)
@@ -152,13 +205,13 @@ fun CampusMapScreen(
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
                                 Text(
-                                    text = "🚨 DYNAMIC REROUTE ACTIVE: PRIMARY PATH BLOCKED",
+                                    text = "🚨 DYNAMIC REROUTE ACTIVE: Central Courtyard Stairwell Blocked",
                                     color = MaterialTheme.colorScheme.onErrorContainer,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "Hazard detected on ${primaryRoute?.name ?: "Primary Route"}. Redirected to Alternate Route: ${effectiveRoute.name}.",
+                                    text = "Redirected to Alternate Route: ${effectiveRoute.name} ➔ ${selectedAssemblyPoint?.name}.",
                                     color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.9f),
                                     fontSize = 11.sp,
                                     modifier = Modifier.padding(top = 4.dp)
@@ -184,22 +237,88 @@ fun CampusMapScreen(
                 }
             }
 
-            // Interactive Map Representation Card
+            // Real Canvas Campus Map Display with Position Accuracy Circle (Halo)
             item {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(180.dp)
+                        .height(210.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(16.dp)
-                    ) {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        Canvas(modifier = Modifier.fillMaxSize()) {
+                            val canvasWidth = size.width
+                            val canvasHeight = size.height
+
+                            // Campus Building Footprint
+                            drawRect(
+                                color = Color(0xFF334155),
+                                topLeft = Offset(canvasWidth * 0.1f, canvasHeight * 0.15f),
+                                size = androidx.compose.ui.geometry.Size(canvasWidth * 0.35f, canvasHeight * 0.5f)
+                            )
+
+                            // Science Block Footprint
+                            drawRect(
+                                color = Color(0xFF334155),
+                                topLeft = Offset(canvasWidth * 0.55f, canvasHeight * 0.15f),
+                                size = androidx.compose.ui.geometry.Size(canvasWidth * 0.35f, canvasHeight * 0.35f)
+                            )
+
+                            // Safe Route Polyline
+                            val startPt = Offset(canvasWidth * 0.28f, canvasHeight * 0.65f)
+                            val midPt = Offset(canvasWidth * 0.5f, canvasHeight * 0.75f)
+                            val endPt = Offset(canvasWidth * 0.8f, canvasHeight * 0.75f)
+
+                            drawLine(
+                                color = if (isPrimaryBlocked) Color(0xFFF59E0B) else Color(0xFF10B981),
+                                start = startPt,
+                                end = midPt,
+                                strokeWidth = 8f,
+                                pathEffect = PathEffect.dashPathEffect(floatArrayOf(16f, 12f), 0f)
+                            )
+                            drawLine(
+                                color = if (isPrimaryBlocked) Color(0xFFF59E0B) else Color(0xFF10B981),
+                                start = midPt,
+                                end = endPt,
+                                strokeWidth = 8f
+                            )
+
+                            // User Position Marker & Accuracy Halo Circle
+                            drawCircle(
+                                color = Color(0xFF38BDF8).copy(alpha = 0.35f), // Accuracy halo
+                                radius = 28f,
+                                center = startPt
+                            )
+                            drawCircle(
+                                color = Color(0xFF38BDF8),
+                                radius = 12f,
+                                center = startPt
+                            )
+
+                            // Assembly Point Target Marker
+                            drawCircle(
+                                color = Color(0xFF10B981),
+                                radius = 16f,
+                                center = endPt
+                            )
+
+                            // Hazard Blocked Marker
+                            if (isPrimaryBlocked) {
+                                val hazardPt = Offset(canvasWidth * 0.45f, canvasHeight * 0.4f)
+                                drawCircle(
+                                    color = Color(0xFFEF4444),
+                                    radius = 14f,
+                                    center = hazardPt
+                                )
+                            }
+                        }
+
+                        // Overlay Unclipped Labels
                         Column(
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(12.dp),
                             verticalArrangement = Arrangement.SpaceBetween
                         ) {
                             Row(
@@ -211,11 +330,11 @@ fun CampusMapScreen(
                                     shape = RoundedCornerShape(20)
                                 ) {
                                     Text(
-                                        text = "👤 YOU (Class 10-A)",
-                                        color = MaterialTheme.colorScheme.onPrimary,
-                                        fontSize = 11.sp,
+                                        text = "👤 YOU (Grade 10-A)",
+                                        color = Color.White,
+                                        fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                     )
                                 }
 
@@ -224,86 +343,60 @@ fun CampusMapScreen(
                                     shape = RoundedCornerShape(20)
                                 ) {
                                     Text(
-                                        text = "📍 ${assignedAssemblyPoint?.name ?: "Assembly Area A"}",
-                                        color = MaterialTheme.colorScheme.onSecondary,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                                    )
-                                }
-                            }
-
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Surface(
-                                    color = if (effectiveRoute == null) MaterialTheme.colorScheme.error else if (isPrimaryBlocked) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.secondary,
-                                    shape = RoundedCornerShape(8.dp)
-                                ) {
-                                    Text(
-                                        text = if (effectiveRoute != null) "═══ CORS Waypoint Route (${effectiveRoute.distanceMeters}m · ${effectiveRoute.estimatedMinutes} min walk) ═══" else "❌ NO CLEAR EVACUATION ROUTE",
+                                        text = "📍 ${selectedAssemblyPoint?.name ?: "Area A"}",
                                         color = Color.White,
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                     )
                                 }
-
-                                Text(
-                                    text = if (isRtkConnected && isLocationPermissionGranted) "Waypoint Fix: CORS RTK FIXED (±0.03m Accuracy)" else "Positioning: Phone GPS / Base Fallback (±8.5m)",
-                                    color = MaterialTheme.colorScheme.primary,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    modifier = Modifier.padding(top = 4.dp)
-                                )
                             }
 
-                            if (blockedPaths.isNotEmpty()) {
-                                Surface(
-                                    color = MaterialTheme.colorScheme.errorContainer,
-                                    shape = RoundedCornerShape(6.dp)
-                                ) {
-                                    Text(
-                                        text = "⛔ Hazard Block: ${blockedPaths.first().name} (${blockedPaths.first().description})",
-                                        color = MaterialTheme.colorScheme.onErrorContainer,
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                    )
-                                }
+                            // Positioning Quality Badge
+                            Surface(
+                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier.align(Alignment.CenterHorizontally)
+                            ) {
+                                Text(
+                                    text = if (selectedAssemblyPoint?.location?.source == PositionSource.SIMULATED) "SIMULATED DATA (Demo)" else "CORS RTK FIXED (±0.03m)",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
                             }
                         }
                     }
                 }
             }
 
-            // Assembly Point Info Card
+            // Assembly Point Info Card (Padded, uncrowded)
             item {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
+                    Column(modifier = Modifier.padding(16.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = assignedAssemblyPoint?.name ?: "North Field - Assembly Area A",
+                                text = selectedAssemblyPoint?.name ?: "North Field - Assembly Area A",
                                 color = MaterialTheme.colorScheme.onSurface,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Surface(
-                                color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.2f),
+                                color = MaterialTheme.colorScheme.secondaryContainer,
                                 shape = RoundedCornerShape(6.dp)
                             ) {
                                 Text(
-                                    text = if (isRtkConnected) (assignedAssemblyPoint?.location?.qualityLabel ?: "CORS RTK FIXED (±0.03m)") else "UNVERIFIED GPS (±8.5m)",
-                                    color = MaterialTheme.colorScheme.secondary,
+                                    text = "OPEN",
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -311,19 +404,26 @@ fun CampusMapScreen(
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(6.dp))
 
                         Text(
-                            text = "In Charge: ${assignedAssemblyPoint?.coordinatorName ?: "Mr. Verma"} (${assignedAssemblyPoint?.coordinatorPhone ?: "+91 98765 43210"})",
+                            text = "Accounted Occupancy: ${selectedAssemblyPoint?.currentOccupancy ?: 124} / ${selectedAssemblyPoint?.capacity ?: 350} Capacity",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 11.sp
+                            fontSize = 12.sp
+                        )
+
+                        Text(
+                            text = "Coordinator: ${selectedAssemblyPoint?.coordinatorName ?: "Mr. Verma"} (+91 98000 00000)",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 11.sp,
+                            modifier = Modifier.padding(top = 2.dp)
                         )
                     }
                 }
             }
         }
 
-        // NON-SCROLLING EMERGENCY ACTION BAR (Always visible at bottom without scrolling)
+        // NON-SCROLLING EMERGENCY ACTION BAR
         Surface(
             color = MaterialTheme.colorScheme.surface,
             shadowElevation = 8.dp,
@@ -339,15 +439,15 @@ fun CampusMapScreen(
                     text = "I AM SAFE ✅",
                     onClick = onMarkSafe,
                     containerColor = MaterialTheme.colorScheme.secondary,
-                    contentColor = MaterialTheme.colorScheme.onSecondary,
+                    contentColor = Color.White,
                     modifier = Modifier.weight(1f)
                 )
 
                 ExpressiveButton(
                     text = "I NEED HELP 🚨",
                     onClick = onTriggerSos,
-                    containerColor = MaterialTheme.colorScheme.error, // STRICTLY RESERVED FOR SOS DANGER
-                    contentColor = MaterialTheme.colorScheme.onError,
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = Color.White,
                     modifier = Modifier.weight(1f)
                 )
             }

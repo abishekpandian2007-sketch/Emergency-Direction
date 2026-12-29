@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -13,15 +13,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.team.emergencydirection.model.AssemblyPoint
+import com.team.emergencydirection.model.BlockedPath
 import com.team.emergencydirection.model.DisasterAlert
 import com.team.emergencydirection.model.EvacuationPlan
+import com.team.emergencydirection.model.EvacuationStateResolver
+import com.team.emergencydirection.model.PositionSource
 import com.team.emergencydirection.model.SafeRoute
 import com.team.emergencydirection.model.User
 import com.team.emergencydirection.ui.components.ExpressiveButton
 
 /**
  * Expressive Student Home Screen.
- * Streamlined Student Flow: Alert Banner -> What To Do Checklist -> Direct Safe Route Button.
+ * Uses EvacuationStateResolver for Single Source of Truth across Home, Map, and Alerts.
  */
 @Composable
 fun HomeScreen(
@@ -30,13 +33,20 @@ fun HomeScreen(
     evacuationPlans: List<EvacuationPlan>,
     assemblyPoints: List<AssemblyPoint>,
     safeRoutes: List<SafeRoute>,
+    blockedPaths: List<BlockedPath> = emptyList(),
     onNavigateToMap: () -> Unit,
     onNavigateToKit: () -> Unit,
     onNavigateToFirstAid: () -> Unit
 ) {
-    val activeAlert = activeAlerts.firstOrNull { it.isActive }
-    val activePlan = evacuationPlans.firstOrNull { it.isActive || (activeAlert != null && it.disasterType == activeAlert.disasterType) }
-    val assignedPoint = assemblyPoints.firstOrNull()
+    // Single Source of Truth Evacuation Resolution
+    val activeState = remember(activeAlerts, evacuationPlans, assemblyPoints, safeRoutes, blockedPaths) {
+        EvacuationStateResolver.resolve(activeAlerts, evacuationPlans, assemblyPoints, safeRoutes, blockedPaths)
+    }
+
+    val activeAlert = activeState.activeAlert
+    val effectiveRoute = activeState.effectiveRoute
+    val assignedPoint = activeState.effectiveAssemblyPoint
+    val isPrimaryBlocked = activeState.isPrimaryBlocked
 
     LazyColumn(
         modifier = Modifier
@@ -78,7 +88,7 @@ fun HomeScreen(
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Text(
-                                text = "📡 CORS RTK FIXED (±0.03m)",
+                                text = if (assignedPoint?.location?.source == PositionSource.SIMULATED) "SIMULATED DATA (Demo)" else "CORS RTK FIXED (±0.03m)",
                                 color = MaterialTheme.colorScheme.onSurface,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
@@ -102,6 +112,24 @@ fun HomeScreen(
                         fontSize = 12.sp,
                         modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
                     )
+
+                    if (isPrimaryBlocked) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.error,
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 12.dp)
+                        ) {
+                            Text(
+                                text = "🚨 DYNAMIC REROUTE ACTIVE: Central Courtyard Stairwell Blocked — Redirected to ${effectiveRoute?.name ?: "Alternate Route"}",
+                                color = Color.White,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(8.dp)
+                            )
+                        }
+                    }
 
                     // 1-Tap Direct Evacuation Route Button
                     ExpressiveButton(
@@ -166,7 +194,7 @@ fun HomeScreen(
             }
         }
 
-        // Assigned Assembly Point Summary
+        // Assigned Assembly Point Summary (Unified from EvacuationStateResolver)
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -187,7 +215,7 @@ fun HomeScreen(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = assignedPoint?.name ?: "North Field Area A",
+                                text = assignedPoint?.name ?: "South Auditorium - Assembly Area B",
                                 color = MaterialTheme.colorScheme.onSurface,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold
@@ -211,7 +239,7 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = "In Charge: ${assignedPoint?.coordinatorName ?: "Mr. Verma"} (${assignedPoint?.coordinatorPhone ?: "+91 98765 43210"})",
+                        text = "In Charge: ${assignedPoint?.coordinatorName ?: "Ms. Kapoor"} (${assignedPoint?.coordinatorPhone ?: "+91 98000 00000"})",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp
                     )
