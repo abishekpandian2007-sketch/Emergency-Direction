@@ -23,8 +23,11 @@ import com.team.emergencydirection.model.User
 import com.team.emergencydirection.ui.components.ExpressiveButton
 
 /**
- * Expressive Student Home Screen.
- * Uses EvacuationStateResolver for Single Source of Truth across Home, Map, and Alerts.
+ * Material 3 Expressive Student Home Screen.
+ * Fix First: Single Source of Truth via EvacuationStateResolver.
+ * Displays matching active route (e.g. Area B when rerouted), zero emojis,
+ * compact alert hero with 1 "Start Evacuation" button, 1 reroute line,
+ * assembly point card, and short checklist.
  */
 @Composable
 fun HomeScreen(
@@ -34,7 +37,7 @@ fun HomeScreen(
     assemblyPoints: List<AssemblyPoint>,
     safeRoutes: List<SafeRoute>,
     blockedPaths: List<BlockedPath> = emptyList(),
-    onNavigateToMap: () -> Unit,
+    onStartEvacuation: () -> Unit,
     onNavigateToKit: () -> Unit,
     onNavigateToFirstAid: () -> Unit
 ) {
@@ -53,18 +56,18 @@ fun HomeScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Active Emergency Alert Banner (Visible at top without scrolling)
+        // Compact Alert Hero Card
         item {
             Card(
                 colors = CardDefaults.cardColors(
-                    containerColor = if (activeAlert != null) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer
+                    containerColor = if (activeAlert != null) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surface
                 ),
                 shape = RoundedCornerShape(20.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(modifier = Modifier.padding(18.dp)) {
+                Column(modifier = Modifier.padding(16.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -84,12 +87,12 @@ fun HomeScreen(
                         }
 
                         Surface(
-                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.3f),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Text(
                                 text = if (assignedPoint?.location?.source == PositionSource.SIMULATED) "SIMULATED DATA (Demo)" else "CORS RTK FIXED (±0.03m)",
-                                color = MaterialTheme.colorScheme.onSurface,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -101,29 +104,30 @@ fun HomeScreen(
 
                     Text(
                         text = activeAlert?.title ?: "No Active Emergency Alerts",
-                        color = if (activeAlert != null) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer,
+                        color = if (activeAlert != null) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurface,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
                     )
 
                     Text(
-                        text = activeAlert?.description ?: "Springfield Campus is currently operating normally. Practice evacuation procedures during scheduled drills.",
-                        color = if (activeAlert != null) MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.9f) else MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f),
+                        text = activeAlert?.description ?: "Springfield Campus operating normally.",
+                        color = if (activeAlert != null) MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.9f) else MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp,
-                        modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
+                        modifier = Modifier.padding(top = 4.dp, bottom = 10.dp)
                     )
 
+                    // One Reroute Line (Orange Warning styling when primary is blocked)
                     if (isPrimaryBlocked) {
                         Surface(
-                            color = MaterialTheme.colorScheme.error,
+                            color = MaterialTheme.colorScheme.tertiaryContainer, // Amber Warning
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 12.dp)
                         ) {
                             Text(
-                                text = "🚨 DYNAMIC REROUTE ACTIVE: Central Courtyard Stairwell Blocked — Redirected to ${effectiveRoute?.name ?: "Alternate Route"}",
-                                color = Color.White,
+                                text = "Rerouted via ${effectiveRoute?.name ?: "Science Block Corridor"} due to Central Courtyard hazard.",
+                                color = MaterialTheme.colorScheme.onTertiaryContainer,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(8.dp)
@@ -131,11 +135,10 @@ fun HomeScreen(
                         }
                     }
 
-                    // 1-Tap Direct Evacuation Route Button
+                    // Single Large "Start Evacuation" Primary Button
                     ExpressiveButton(
-                        text = "VIEW SAFE EVACUATION ROUTE ➔",
-                        onClick = onNavigateToMap,
-                        icon = "📍",
+                        text = "Start Evacuation ➔",
+                        onClick = onStartEvacuation,
                         containerColor = if (activeAlert != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                         contentColor = Color.White
                     )
@@ -143,58 +146,7 @@ fun HomeScreen(
             }
         }
 
-        // "What To Do Now" Emergency Checklist
-        if (activeAlert != null) {
-            item {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            text = "📋 What To Do Now (${activeAlert.disasterType.label})",
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        activeAlert.instructions.forEachIndexed { index, step ->
-                            Row(
-                                modifier = Modifier.padding(vertical = 4.dp),
-                                verticalAlignment = Alignment.Top
-                            ) {
-                                Surface(
-                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
-                                    shape = RoundedCornerShape(50),
-                                    modifier = Modifier.size(20.dp)
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Text(
-                                            text = "${index + 1}",
-                                            color = MaterialTheme.colorScheme.primary,
-                                            fontSize = 10.sp,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
-                                }
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = step,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = 12.sp,
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Assigned Assembly Point Summary (Unified from EvacuationStateResolver)
+        // Single Source of Truth Assembly Point Card (Shows Area B when rerouted)
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -207,9 +159,9 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "MY ASSIGNED ASSEMBLY POINT",
+                                text = "ASSIGNED ASSEMBLY POINT",
                                 color = MaterialTheme.colorScheme.primary,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
@@ -218,17 +170,18 @@ fun HomeScreen(
                                 text = assignedPoint?.name ?: "South Auditorium - Assembly Area B",
                                 color = MaterialTheme.colorScheme.onSurface,
                                 fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(top = 2.dp)
                             )
                         }
 
                         Surface(
-                            color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.2f),
+                            color = MaterialTheme.colorScheme.secondaryContainer,
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Text(
-                                text = "✅ OPEN",
-                                color = MaterialTheme.colorScheme.secondary,
+                                text = "OPEN",
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -239,15 +192,79 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = "In Charge: ${assignedPoint?.coordinatorName ?: "Ms. Kapoor"} (${assignedPoint?.coordinatorPhone ?: "+91 98000 00000"})",
+                        text = "Route: ${effectiveRoute?.name ?: "Science Block West Corridor to Area B"}",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 12.sp
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+
+                    Text(
+                        text = "Coordinator: ${assignedPoint?.coordinatorName ?: "Ms. Kapoor"} (+91 98000 00000)",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 11.sp,
+                        modifier = Modifier.padding(top = 2.dp)
                     )
                 }
             }
         }
 
-        // Quick Action Shortcuts Grid
+        // Short Actionable Checklist
+        if (activeAlert != null) {
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = "Short Evacuation Checklist",
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        val shortSteps = listOf(
+                            "Proceed via ${effectiveRoute?.name ?: "Science Block Corridor"}.",
+                            "Report directly to ${assignedPoint?.name ?: "Area B"}.",
+                            "Check in with ${assignedPoint?.coordinatorName ?: "Ms. Kapoor"} upon arrival."
+                        )
+
+                        shortSteps.forEachIndexed { index, step ->
+                            Row(
+                                modifier = Modifier.padding(vertical = 3.dp),
+                                verticalAlignment = Alignment.Top
+                            ) {
+                                Surface(
+                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    shape = RoundedCornerShape(50),
+                                    modifier = Modifier.size(18.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(
+                                            text = "${index + 1}",
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = step,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = 12.sp
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Quick Action Shortcuts
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -256,15 +273,13 @@ fun HomeScreen(
                 Card(
                     onClick = onNavigateToKit,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.weight(1f)
                 ) {
                     Column(
-                        modifier = Modifier.padding(14.dp),
+                        modifier = Modifier.padding(12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text("🎒", fontSize = 24.sp)
-                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "Emergency Kit",
                             color = MaterialTheme.colorScheme.onSurface,
@@ -277,15 +292,13 @@ fun HomeScreen(
                 Card(
                     onClick = onNavigateToFirstAid,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.weight(1f)
                 ) {
                     Column(
-                        modifier = Modifier.padding(14.dp),
+                        modifier = Modifier.padding(12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text("🩹", fontSize = 24.sp)
-                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "Offline First Aid",
                             color = MaterialTheme.colorScheme.onSurface,
