@@ -12,15 +12,13 @@ val localProperties = Properties().apply {
         load(localFile.inputStream())
     }
 }
-val mapsApiKey: String = localProperties.getProperty("MAPS_API_KEY")
-    ?: (project.findProperty("MAPS_API_KEY") as? String)
-    ?: ""
 
 kotlin {
     compilerOptions {
         jvmTarget = JvmTarget.JVM_11
     }
 }
+
 dependencies {
     implementation(project(":shared"))
 
@@ -35,6 +33,7 @@ dependencies {
 
     implementation(libs.maps.compose)
     implementation(libs.play.services.maps)
+    implementation(libs.maplibreAndroid)
     implementation(libs.play.services.location)
     implementation(libs.androidx.material.icons.extended)
 
@@ -65,9 +64,6 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
-
-        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
-        buildConfigField("String", "MAPS_API_KEY", "\"$mapsApiKey\"")
     }
     packaging {
         resources {

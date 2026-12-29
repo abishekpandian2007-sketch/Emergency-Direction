@@ -26,10 +26,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.google.android.gms.maps.GoogleMapOptions
-import com.google.android.gms.maps.model.CameraPosition
-import com.google.android.gms.maps.model.LatLng
-import com.google.maps.android.compose.*
 import com.team.emergencydirection.model.AssemblyPoint
 import com.team.emergencydirection.model.BlockedPath
 import com.team.emergencydirection.model.DisasterAlert
@@ -45,7 +41,7 @@ import com.team.emergencydirection.ui.theme.*
  * Modern Android 16 Material 3 Expressive Student Home Screen.
  * Features:
  * - Hero Status Card (28.dp rounded container, pulsing live status indicator dot, emergency status badge).
- * - Interactive Lite-Mode Map Preview Card with "Open Full Map" chip overlay.
+ * - Interactive Vector Map Preview Card with "Open Full Map" chip overlay.
  * - Vertical Connected Timeline Stepper for Step-by-Step Evacuation Guidance.
  * - Balanced Quick Action Grid for Emergency Kit & First Aid with vector icons & chevrons.
  */
@@ -314,47 +310,39 @@ fun HomeScreen(
                             .fillMaxWidth()
                             .height(170.dp)
                     ) {
-                        Box(modifier = Modifier.fillMaxSize()) {
-                            var isLiteMapEnabled by remember { mutableStateOf(true) }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color(0xFF0D1326))
+                        ) {
+                            Canvas(modifier = Modifier.fillMaxSize()) {
+                                val w = size.width
+                                val h = size.height
 
-                            if (isLiteMapEnabled) {
-                                val campusCenter = remember { LatLng(28.6139, 77.2090) }
-                                val cameraState = rememberCameraPositionState {
-                                    position = CameraPosition.fromLatLngZoom(campusCenter, 16.5f)
+                                // Grid lines
+                                val gridStep = 60f
+                                var x = 0f
+                                while (x < w) {
+                                    drawLine(Color.White.copy(alpha = 0.05f), Offset(x, 0f), Offset(x, h), 1f)
+                                    x += gridStep
                                 }
 
-                                GoogleMap(
-                                    modifier = Modifier.fillMaxSize(),
-                                    cameraPositionState = cameraState,
-                                    googleMapOptionsFactory = { GoogleMapOptions().liteMode(true) },
-                                    uiSettings = MapUiSettings(zoomControlsEnabled = false)
-                                ) {
-                                    Polyline(
-                                        points = listOf(
-                                            LatLng(28.6128, 77.2082),
-                                            LatLng(28.6135, 77.2090),
-                                            LatLng(28.6152, 77.2102)
-                                        ),
-                                        color = if (isEmergency) Color(0xFFE53935) else Color(0xFF10B981),
-                                        width = 10f
-                                    )
-                                }
-                            } else {
-                                Canvas(modifier = Modifier.fillMaxSize()) {
-                                    val w = size.width
-                                    val h = size.height
+                                // Building footprints
+                                drawRect(Color(0xFF1E293B), topLeft = Offset(w * 0.1f, h * 0.2f), size = androidx.compose.ui.geometry.Size(w * 0.35f, h * 0.5f))
+                                drawRect(Color(0xFF1E293B), topLeft = Offset(w * 0.55f, h * 0.25f), size = androidx.compose.ui.geometry.Size(w * 0.35f, h * 0.4f))
 
-                                    drawRect(Color(0xFFCBD5E1), topLeft = Offset(w * 0.12f, h * 0.2f), size = androidx.compose.ui.geometry.Size(w * 0.35f, h * 0.5f))
-                                    drawLine(
-                                        color = if (isEmergency) Color(0xFFE53935) else Color(0xFF10B981),
-                                        start = Offset(w * 0.25f, h * 0.7f),
-                                        end = Offset(w * 0.8f, h * 0.7f),
-                                        strokeWidth = 8f,
-                                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(16f, 12f), 0f)
-                                    )
-                                    drawCircle(Color(0xFF0D1326), radius = 12f, center = Offset(w * 0.25f, h * 0.7f))
-                                    drawCircle(if (isEmergency) Color(0xFFE53935) else Color(0xFF10B981), radius = 14f, center = Offset(w * 0.8f, h * 0.7f))
-                                }
+                                // Evacuation route line
+                                drawLine(
+                                    color = if (isEmergency) Color(0xFFE53935) else Color(0xFF10B981),
+                                    start = Offset(w * 0.28f, h * 0.7f),
+                                    end = Offset(w * 0.8f, h * 0.45f),
+                                    strokeWidth = 8f,
+                                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(16f, 12f), 0f)
+                                )
+
+                                // User location dot & assembly destination
+                                drawCircle(Color(0xFF3B82F6), radius = 12f, center = Offset(w * 0.28f, h * 0.7f))
+                                drawCircle(if (isEmergency) Color(0xFFE53935) else Color(0xFF10B981), radius = 16f, center = Offset(w * 0.8f, h * 0.45f))
                             }
                         }
                     }
@@ -384,7 +372,7 @@ fun HomeScreen(
                             val steps = listOf(
                                 Pair("Check Evacuation Route", "Proceed via ${effectiveRoute?.name ?: "Science Block Corridor"}."),
                                 Pair("Head to Exit Gate A", "Follow green CORS markers to Main Exit Gate A."),
-                                Pair("Roll Call Check-in", "Report to coordinator at ${assignedPoint?.name ?: "South Auditorium Area B"}.")
+                                Pair("Roll Call Check-in", "Report to coordinator at ${assignedPoint?.name ?: "South Auditorium Area B"}Y.")
                             )
 
                             steps.forEachIndexed { idx, item ->

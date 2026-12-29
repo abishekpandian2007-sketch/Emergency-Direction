@@ -212,7 +212,7 @@ fun CampusMapScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         // FULL-BLEED GOOGLE MAP OR FALLBACK CANVAS
-        if (isGoogleMapEnabled && !androidx.compose.ui.platform.LocalInspectionMode.current) {
+        if (isGoogleMapEnabled) {
             GoogleMap(
                 modifier = Modifier.fillMaxSize(),
                 cameraPositionState = cameraPositionState,
@@ -554,26 +554,10 @@ private fun LegendRow(
     }
 }
 
-@Preview(name = "1. Active Evacuation - Light", showSystemUi = true)
+@Preview(name = "Campus Map Screen Preview")
 @Composable
-fun CampusMapScreenPreviewLight() {
+fun CampusMapScreenPreview() {
     MaterialExpressiveTheme(themeMode = AppThemeMode.LIGHT) {
-        Surface {
-            CampusMapScreen(
-                activeAlerts = listOf(com.team.emergencydirection.ui.preview.PreviewData.MockCriticalAlert),
-                evacuationPlans = com.team.emergencydirection.ui.preview.PreviewData.MockEvacuationPlansActive,
-                assemblyPoints = com.team.emergencydirection.ui.preview.PreviewData.MockAssemblyPoints,
-                safeRoutes = com.team.emergencydirection.ui.preview.PreviewData.MockSafeRoutes,
-                blockedPaths = listOf()
-            )
-        }
-    }
-}
-
-@Preview(name = "2. All Clear - Dark", showSystemUi = true)
-@Composable
-fun CampusMapScreenPreviewDark() {
-    MaterialExpressiveTheme(themeMode = AppThemeMode.DARK) {
         Surface {
             CampusMapScreen(
                 activeAlerts = listOf(),
