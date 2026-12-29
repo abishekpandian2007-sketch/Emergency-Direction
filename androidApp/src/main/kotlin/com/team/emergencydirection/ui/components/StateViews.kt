@@ -200,3 +200,23 @@ fun ExpressivePermissionDeniedView(
         }
     }
 }
+@com.team.emergencydirection.ui.preview.ComponentPreviews
+@Composable
+fun StateViewsPreview() {
+    com.team.emergencydirection.ui.theme.MaterialExpressiveTheme {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            ExpressiveLoadingView(message = "Fetching campus data...")
+            ExpressiveLoadingView(message = "Fetching campus data...")
+            ExpressiveEmptyView(
+                title = "No Active Alerts",
+                description = "Campus is safe and clear.",
+                actionLabel = "Refresh"
+            ) {}
+            ExpressiveErrorView(
+                errorMessage = "Network connection lost.",
+                onRetry = {}
+            )
+            ExpressiveOfflineView(lastSyncTimestamp = "Just now")
+        }
+    }
+}

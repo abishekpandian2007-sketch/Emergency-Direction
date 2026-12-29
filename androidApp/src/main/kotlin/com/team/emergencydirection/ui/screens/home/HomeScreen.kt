@@ -558,22 +558,30 @@ fun HomeScreen(
     }
 }
 
-@Preview(name = "Student Home Screen Preview - Light")
+@Preview(name = "1. Light Theme", showSystemUi = true)
 @Composable
 fun HomeScreenPreviewLight() {
-    val previewUser = User("stu-101", "asha@school.edu", "Asha Sharma", UserRole.STUDENT, "school-01")
-
     MaterialExpressiveTheme(themeMode = AppThemeMode.LIGHT) {
-        HomeScreen(previewUser, listOf(), listOf(), listOf(), listOf(), listOf())
+        HomeScreen(
+            user = com.team.emergencydirection.ui.preview.PreviewData.MockStudentUser,
+            activeAlerts = listOf(com.team.emergencydirection.ui.preview.PreviewData.MockCriticalAlert),
+            evacuationPlans = com.team.emergencydirection.ui.preview.PreviewData.MockEvacuationPlansActive,
+            assemblyPoints = com.team.emergencydirection.ui.preview.PreviewData.MockAssemblyPoints,
+            safeRoutes = com.team.emergencydirection.ui.preview.PreviewData.MockSafeRoutes
+        )
     }
 }
 
-@Preview(name = "Student Home Screen Preview - Dark")
+@Preview(name = "2. Dark Theme", showSystemUi = true)
 @Composable
 fun HomeScreenPreviewDark() {
-    val previewUser = User("stu-101", "asha@school.edu", "Asha Sharma", UserRole.STUDENT, "school-01")
-
     MaterialExpressiveTheme(themeMode = AppThemeMode.DARK) {
-        HomeScreen(previewUser, listOf(), listOf(), listOf(), listOf(), listOf())
+        HomeScreen(
+            user = com.team.emergencydirection.ui.preview.PreviewData.MockStudentUser,
+            activeAlerts = emptyList(),
+            evacuationPlans = emptyList(),
+            assemblyPoints = emptyList(),
+            safeRoutes = emptyList()
+        )
     }
 }

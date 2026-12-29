@@ -257,7 +257,7 @@ fun FirstAidScreen(
     }
 }
 
-@Preview(name = "First Aid Screen Preview - Light")
+@Preview(name = "1. Light Theme", showSystemUi = true)
 @Composable
 fun FirstAidScreenPreviewLight() {
     MaterialExpressiveTheme(themeMode = AppThemeMode.LIGHT) {
@@ -265,7 +265,7 @@ fun FirstAidScreenPreviewLight() {
     }
 }
 
-@Preview(name = "First Aid Screen Preview - Dark")
+@Preview(name = "2. Dark Theme", showSystemUi = true)
 @Composable
 fun FirstAidScreenPreviewDark() {
     MaterialExpressiveTheme(themeMode = AppThemeMode.DARK) {

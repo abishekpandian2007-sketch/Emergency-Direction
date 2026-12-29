@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.team.emergencydirection.model.DisasterType
@@ -234,6 +235,30 @@ fun SosScreen(
                     Text("Cancel")
                 }
             }
+        )
+    }
+}
+
+@Preview(name = "1. Light Theme")
+@Composable
+fun SosScreenPreviewLight() {
+    com.team.emergencydirection.ui.theme.MaterialExpressiveTheme(themeMode = com.team.emergencydirection.ui.theme.AppThemeMode.LIGHT) {
+        SosScreen(
+            onTriggerSos = {},
+            onCallEmergency112 = {},
+            onCancel = {}
+        )
+    }
+}
+
+@Preview(name = "2. Dark Theme")
+@Composable
+fun SosScreenPreviewDark() {
+    com.team.emergencydirection.ui.theme.MaterialExpressiveTheme(themeMode = com.team.emergencydirection.ui.theme.AppThemeMode.DARK) {
+        SosScreen(
+            onTriggerSos = {},
+            onCallEmergency112 = {},
+            onCancel = {}
         )
     }
 }

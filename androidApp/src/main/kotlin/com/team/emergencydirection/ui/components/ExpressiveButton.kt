@@ -99,3 +99,23 @@ fun SpringWayfindingButton(
         Text(text, fontSize = 15.sp, fontWeight = FontWeight.Black)
     }
 }
+@com.team.emergencydirection.ui.preview.ComponentPreviews
+@Composable
+fun ExpressiveButtonPreview() {
+    com.team.emergencydirection.ui.theme.MaterialExpressiveTheme {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.padding(16.dp)
+        ) {
+            ExpressiveButton(text = "Primary Action", onClick = {})
+            ExpressiveButton(
+                text = "Danger Action",
+                containerColor = MaterialTheme.colorScheme.error,
+                contentColor = MaterialTheme.colorScheme.onError,
+                onClick = {}
+            )
+            ExpressiveButton(text = "Loading State", isLoading = true, onClick = {})
+            ExpressiveButton(text = "Disabled State", enabled = false, onClick = {})
+        }
+    }
+}

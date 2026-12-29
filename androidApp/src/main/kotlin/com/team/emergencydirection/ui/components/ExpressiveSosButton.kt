@@ -186,3 +186,22 @@ fun ExpressiveSosButton(
         }
     }
 }
+@com.team.emergencydirection.ui.preview.ComponentPreviews
+@Composable
+fun ExpressiveSosButtonPreviewIdle() {
+    com.team.emergencydirection.ui.theme.MaterialExpressiveTheme {
+        Box(modifier = Modifier.padding(16.dp).background(Color(0xFF0E1118))) {
+            ExpressiveSosButton(onSosTriggered = {})
+        }
+    }
+}
+
+@com.team.emergencydirection.ui.preview.ComponentPreviews
+@Composable
+fun ExpressiveSosButtonPreviewActive() {
+    com.team.emergencydirection.ui.theme.MaterialExpressiveTheme {
+        Box(modifier = Modifier.padding(16.dp).background(Color(0xFF0E1118))) {
+            ExpressiveSosButton(onSosTriggered = {}, isActiveState = true)
+        }
+    }
+}

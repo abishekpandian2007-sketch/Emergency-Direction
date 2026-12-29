@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.team.emergencydirection.model.User
@@ -298,6 +299,30 @@ private fun ActionListItem(
             imageVector = Icons.Rounded.ChevronRight,
             contentDescription = "Navigate",
             tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Preview(name = "1. Light Theme", showSystemUi = true)
+@Composable
+fun MoreScreenPreviewLight() {
+    com.team.emergencydirection.ui.theme.MaterialExpressiveTheme(themeMode = com.team.emergencydirection.ui.theme.AppThemeMode.LIGHT) {
+        MoreScreen(
+            user = com.team.emergencydirection.ui.preview.PreviewData.MockStudentUser,
+            onNavigateTo = {},
+            onSignOutClick = {}
+        )
+    }
+}
+
+@Preview(name = "2. Dark Theme", showSystemUi = true)
+@Composable
+fun MoreScreenPreviewDark() {
+    com.team.emergencydirection.ui.theme.MaterialExpressiveTheme(themeMode = com.team.emergencydirection.ui.theme.AppThemeMode.DARK) {
+        MoreScreen(
+            user = com.team.emergencydirection.ui.preview.PreviewData.MockAdminUser,
+            onNavigateTo = {},
+            onSignOutClick = {}
         )
     }
 }

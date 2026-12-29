@@ -242,30 +242,18 @@ fun AlertDetailScreen(
     }
 }
 
-@Preview(name = "Alert Detail Screen Preview - Light")
+@Preview(name = "1. Light Theme", showSystemUi = true)
 @Composable
 fun AlertDetailScreenPreviewLight() {
-    val sampleAlert = DisasterAlert(
-        "1", DisasterType.FLOOD, "Flash Flood Evacuation Warning", SeverityLevel.RED,
-        "Rising water levels near Riverside District. Evacuate to higher ground immediately.",
-        listOf("Proceed via Science Block Corridor to Area B.", "Report directly to South Auditorium Area B.", "Check in with Ms. Kapoor upon arrival."),
-        "11:40 AM", 0.4
-    )
     MaterialExpressiveTheme(themeMode = AppThemeMode.LIGHT) {
-        AlertDetailScreen(alert = sampleAlert, onNavigateToRoute = {}, onBack = {})
+        AlertDetailScreen(alert = com.team.emergencydirection.ui.preview.PreviewData.MockCriticalAlert, onNavigateToRoute = {}, onBack = {})
     }
 }
 
-@Preview(name = "Alert Detail Screen Preview - Dark")
+@Preview(name = "2. Dark Theme", showSystemUi = true)
 @Composable
 fun AlertDetailScreenPreviewDark() {
-    val sampleAlert = DisasterAlert(
-        "1", DisasterType.EARTHQUAKE, "Earthquake Drill Instructions", SeverityLevel.ORANGE,
-        "Mandatory campus-wide drill. Drop, cover, and hold on before evacuating.",
-        listOf("Drop and cover under a sturdy desk.", "Wait for the all-clear bell.", "Proceed to designated assembly area."),
-        "09:00 AM", 0.0
-    )
     MaterialExpressiveTheme(themeMode = AppThemeMode.DARK) {
-        AlertDetailScreen(alert = sampleAlert, onNavigateToRoute = {}, onBack = {})
+        AlertDetailScreen(alert = com.team.emergencydirection.ui.preview.PreviewData.MockDrillAlert, onNavigateToRoute = {}, onBack = {})
     }
 }

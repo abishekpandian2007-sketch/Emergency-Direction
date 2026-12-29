@@ -357,17 +357,13 @@ private fun MetricBlock(label: String, value: String, color: Color) {
     }
 }
 
-@Preview(name = "Roll Call Screen Preview - Light")
+@Preview(name = "1. Light Theme", showSystemUi = true)
 @Composable
 fun RollCallScreenPreviewLight() {
     MaterialExpressiveTheme(themeMode = AppThemeMode.LIGHT) {
         RollCallScreen(
-            summary = RollCallSummary("class-10a", "Grade 10-A", 2, 1, 1, 4),
-            students = listOf(
-                StudentRollCallItem("1", "Asha Sharma", "class-10a", StudentSafetyStatus.SAFE, "11:42 AM", "Area B"),
-                StudentRollCallItem("3", "Kiran Patel", "class-10a", StudentSafetyStatus.MISSING, null, "Area B"),
-                StudentRollCallItem("4", "Meena Joshi", "class-10a", StudentSafetyStatus.INJURED, "11:48 AM", "Area B")
-            ),
+            summary = com.team.emergencydirection.ui.preview.PreviewData.MockRollCallSummary,
+            students = com.team.emergencydirection.ui.preview.PreviewData.MockRollCallStudents,
             isDrillActive = true,
             onUpdateStatus = { _, _ -> },
             onBroadcastCheckIn = {},
@@ -376,15 +372,13 @@ fun RollCallScreenPreviewLight() {
     }
 }
 
-@Preview(name = "Roll Call Screen Preview - Dark")
+@Preview(name = "2. Dark Theme", showSystemUi = true)
 @Composable
 fun RollCallScreenPreviewDark() {
     MaterialExpressiveTheme(themeMode = AppThemeMode.DARK) {
         RollCallScreen(
-            summary = RollCallSummary("class-10a", "Grade 10-A", 2, 1, 1, 4),
-            students = listOf(
-                StudentRollCallItem("1", "Asha Sharma", "class-10a", StudentSafetyStatus.SAFE, "11:42 AM", "Area B")
-            ),
+            summary = com.team.emergencydirection.ui.preview.PreviewData.MockRollCallSummary,
+            students = com.team.emergencydirection.ui.preview.PreviewData.MockRollCallStudents,
             isDrillActive = false,
             onUpdateStatus = { _, _ -> },
             onBroadcastCheckIn = {},

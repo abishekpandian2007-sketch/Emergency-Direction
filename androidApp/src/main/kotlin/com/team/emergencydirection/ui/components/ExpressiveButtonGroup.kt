@@ -3,7 +3,7 @@ package com.team.emergencydirection.ui.components
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -76,6 +76,26 @@ fun <T> ExpressiveButtonGroup(
                     }
                 }
             }
+        }
+    }
+}
+@com.team.emergencydirection.ui.preview.ComponentPreviews
+@Composable
+fun ExpressiveButtonGroupPreview() {
+    var selected by remember { mutableStateOf("SAFE") }
+    com.team.emergencydirection.ui.theme.MaterialExpressiveTheme {
+        Box(modifier = Modifier.padding(16.dp)) {
+            ExpressiveButtonGroup(
+                items = listOf(
+                    ButtonGroupItem("SAFE", "SAFE", "✅"),
+                    ButtonGroupItem("MISSING", "MISSING", "⚠️"),
+                    ButtonGroupItem("INJURED", "INJURED")
+                ),
+                selectedItem = selected,
+                onItemSelected = { selected = it },
+                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                selectedContentColor = MaterialTheme.colorScheme.onPrimary
+            )
         }
     }
 }

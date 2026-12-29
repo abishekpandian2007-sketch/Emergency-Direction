@@ -368,30 +368,22 @@ private fun StandardAlertCard(alert: DisasterAlert, onClick: () -> Unit) {
     }
 }
 
-@Preview(name = "Alerts Screen Preview - Light")
+@Preview(name = "1. Light Theme", showSystemUi = true)
 @Composable
 fun AlertsScreenPreviewLight() {
-    val sampleAlerts = listOf(
-        DisasterAlert("1", DisasterType.FLOOD, "Flash Flood Evacuation Warning", SeverityLevel.RED, "Rising water levels near Riverside District. Evacuate to higher ground.", listOf(), "11:40 AM", 0.4),
-        DisasterAlert("2", DisasterType.EARTHQUAKE, "Scheduled Evacuation Drill", SeverityLevel.ORANGE, "Mandatory earthquake drill tomorrow at 10 AM.", listOf(), "09:15 AM", 1.2),
-        DisasterAlert("3", DisasterType.CYCLONE, "Storm Watch Ended", SeverityLevel.YELLOW, "The severe weather system has passed. Campus operations returning to normal.", listOf(), "Yesterday", 0.0, isActive = false)
-    )
     MaterialExpressiveTheme(themeMode = AppThemeMode.LIGHT) {
         Surface {
-            AlertsScreen(alerts = sampleAlerts, onSelectAlert = {})
+            AlertsScreen(alerts = com.team.emergencydirection.ui.preview.PreviewData.MockAlerts, onSelectAlert = {})
         }
     }
 }
 
-@Preview(name = "Alerts Screen Preview - Dark")
+@Preview(name = "2. Dark Theme", showSystemUi = true)
 @Composable
 fun AlertsScreenPreviewDark() {
-    val sampleAlerts = listOf(
-        DisasterAlert("1", DisasterType.FLOOD, "Flash Flood Evacuation Warning", SeverityLevel.RED, "Rising water levels near Riverside District. Evacuate to higher ground.", listOf(), "11:40 AM", 0.4)
-    )
     MaterialExpressiveTheme(themeMode = AppThemeMode.DARK) {
         Surface {
-            AlertsScreen(alerts = sampleAlerts, onSelectAlert = {})
+            AlertsScreen(alerts = com.team.emergencydirection.ui.preview.PreviewData.MockAlerts, onSelectAlert = {})
         }
     }
 }

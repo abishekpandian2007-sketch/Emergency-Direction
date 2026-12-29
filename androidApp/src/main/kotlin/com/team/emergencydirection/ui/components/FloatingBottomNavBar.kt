@@ -27,7 +27,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.team.emergencydirection.ui.Screen
@@ -182,23 +181,12 @@ private fun FloatingNavItemView(
     }
 }
 
-@Preview(name = "Floating Bottom Nav Bar - Light")
+@com.team.emergencydirection.ui.preview.ComponentPreviews
 @Composable
-fun PreviewFloatingBottomNavBarLight() {
+fun PreviewFloatingBottomNavBar() {
     MaterialExpressiveTheme(themeMode = AppThemeMode.LIGHT) {
         FloatingBottomNavBar(
             currentScreen = Screen.HOME,
-            onScreenSelected = {}
-        )
-    }
-}
-
-@Preview(name = "Floating Bottom Nav Bar - Dark")
-@Composable
-fun PreviewFloatingBottomNavBarDark() {
-    MaterialExpressiveTheme(themeMode = AppThemeMode.DARK) {
-        FloatingBottomNavBar(
-            currentScreen = Screen.MAP,
             onScreenSelected = {}
         )
     }

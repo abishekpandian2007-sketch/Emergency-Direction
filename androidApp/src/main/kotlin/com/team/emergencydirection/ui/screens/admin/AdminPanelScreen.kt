@@ -328,10 +328,18 @@ private fun MetricCard(label: String, value: String, accentColor: Color, modifie
     }
 }
 
-@Preview(name = "Admin Panel Light")
+@Preview(name = "1. Light Theme", showSystemUi = true)
 @Composable
 fun AdminPanelPreviewLight() {
     MaterialExpressiveTheme(themeMode = AppThemeMode.LIGHT) {
+        AdminPanelScreen(emptyList(), emptyList(), emptyList(), emptyList())
+    }
+}
+
+@Preview(name = "2. Dark Theme", showSystemUi = true)
+@Composable
+fun AdminPanelPreviewDark() {
+    MaterialExpressiveTheme(themeMode = AppThemeMode.DARK) {
         AdminPanelScreen(emptyList(), emptyList(), emptyList(), emptyList())
     }
 }

@@ -189,10 +189,18 @@ fun EmergencyKitScreen(
     }
 }
 
-@Preview
+@Preview(name = "1. Light Theme", showSystemUi = true)
 @Composable
-fun KitPreview() {
-    MaterialExpressiveTheme {
+fun KitPreviewLight() {
+    MaterialExpressiveTheme(themeMode = AppThemeMode.LIGHT) {
+        EmergencyKitScreen {}
+    }
+}
+
+@Preview(name = "2. Dark Theme", showSystemUi = true)
+@Composable
+fun KitPreviewDark() {
+    MaterialExpressiveTheme(themeMode = AppThemeMode.DARK) {
         EmergencyKitScreen {}
     }
 }
