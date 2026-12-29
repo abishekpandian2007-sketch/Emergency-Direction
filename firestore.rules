@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isUserSelf(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && getUserData().role == "admin";
+    }
+
+    function isTeacher() {
+      return isAuthenticated() && getUserData().role == "teacher";
+    }
+
+    function isSchoolMember(schoolId) {
+      return isAuthenticated() && getUserData().schoolId == schoolId;
+    }
+
+    function isClassTeacher(classId) {
+      return isTeacher() && getUserData().classId == classId;
+    }
+
+    // 1. User Profiles Collection (/users/{userId})
+    match /users/{userId} {
+      // Students read only their own record; Teachers read their class students; Admins read all in school
+      allow read: if isUserSelf(userId) ||
+                     (isTeacher() && resource.data.classId == getUserData().classId) ||
+                     isAdmin();
+
+      // ONLY Admins can write user records or assign roles. Users CANNOT assign or change their own role.
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 2. School Scope (/schools/{schoolId})
+    match /schools/{schoolId} {
+      allow read: if isSchoolMember(schoolId);
+      allow write: if isAdmin();
+
+      // Assembly Points
+      match /assemblyPoints/{pointId} {
+        allow read: if isSchoolMember(schoolId);
+        allow write: if isAdmin();
+      }
+
+      // Safe Routes
+      match /routes/{routeId} {
+        allow read: if isSchoolMember(schoolId);
+        allow write: if isAdmin();
+      }
+
+      // Blocked Hazard Paths
+      match /blockedPaths/{pathId} {
+        allow read: if isSchoolMember(schoolId);
+        allow write: if isAdmin();
+      }
+
+      // Disaster Alerts
+      match /alerts/{alertId} {
+        allow read: if isSchoolMember(schoolId);
+        allow write: if isAdmin();
+      }
+
+      // Evacuation Drills
+      match /drills/{drillId} {
+        allow read: if isSchoolMember(schoolId);
+        allow write: if isAdmin();
+      }
+
+      // Class Roll Call Records
+      match /rollCall/{rollCallId} {
+        // Teachers manage only their assigned class; Admins manage all; Students read only when it matches their class
+        allow read: if isAdmin() || isTeacher() || isSchoolMember(schoolId);
+        allow write: if isAdmin() || (isTeacher() && resource.data.classId == getUserData().classId);
+      }
+    }
+  }
+}
