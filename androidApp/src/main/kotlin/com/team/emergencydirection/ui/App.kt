@@ -50,6 +50,7 @@ enum class Screen(val label: String) {
 @Composable
 fun App(
     initialTargetScreen: String? = null,
+    isEmergencyLaunch: Boolean = false,
     onGoogleSignIn: (suspend () -> Result<Pair<String, String>>)? = null
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -75,7 +76,7 @@ fun App(
         EvacuationStateResolver.resolve(activeAlerts, evacuationPlans, assemblyPoints, safeRoutes, blockedPaths)
     }
 
-    var isSplashActive by remember { mutableStateOf(true) }
+    var isSplashActive by remember { mutableStateOf(!isEmergencyLaunch) }
     var isFirstLoginOnboarding by remember { mutableStateOf(false) }
     var currentScreen by remember {
         mutableStateOf(

@@ -9,12 +9,10 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.animation.doOnEnd
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.team.emergencydirection.ui.App
-import com.team.emergencydirection.ui.theme.WayfindingNavy
 
 class MainActivity : ComponentActivity() {
 
@@ -48,9 +46,10 @@ class MainActivity : ComponentActivity() {
 
         super.onCreate(savedInstanceState)
 
-        // Process Notification Launch Extras (Deep Linking from Closed App State)
+        // Process Notification Launch Extras (Emergency Bypass Detection)
         val alertId = intent?.getStringExtra("EXTRA_ALERT_ID")
         val targetScreen = intent?.getStringExtra("EXTRA_TARGET_SCREEN")
+        val isEmergencyLaunch = alertId != null || targetScreen == "MAP"
 
         // Initialize Notification Channels
         EmergencyMessagingService().createNotificationChannels(this)
@@ -61,6 +60,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             App(
                 initialTargetScreen = targetScreen,
+                isEmergencyLaunch = isEmergencyLaunch,
                 onGoogleSignIn = {
                     AndroidGoogleAuthHelper(this@MainActivity).getGoogleIdToken()
                 }
