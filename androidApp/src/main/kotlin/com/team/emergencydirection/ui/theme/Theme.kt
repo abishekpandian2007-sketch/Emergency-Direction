@@ -1,24 +1,33 @@
 package com.team.emergencydirection.ui.theme
 
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
+enum class AppThemeMode {
+    LIGHT,
+    DARK,
+    SYSTEM
+}
+
 // Wayfinding Safety Palette Colors
-val WayfindingNavy = Color(0xFF10233F)
-val WayfindingEmergencyRed = Color(0xFFD92D20)
-val WayfindingAmber = Color(0xFFFFB020)
+val WayfindingNavy = Color(0xFF0D1326)
+val WayfindingEmergencyRed = Color(0xFFE53935)
+val WayfindingAmber = Color(0xFFFFB300)
 val WayfindingSafeGreen = Color(0xFF0E7A52)
 val WayfindingWarmOffWhite = Color(0xFFF7F5F0)
+val WayfindingMidnightDark = Color(0xFF0E1118)
 
 // High Contrast Wayfinding Dark Color Scheme
 private val ExpressiveDarkColorScheme = darkColorScheme(
     primary = WayfindingNavy,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFF1A3359),
+    primaryContainer = Color(0xFF131D3B),
     onPrimaryContainer = WayfindingWarmOffWhite,
 
     secondary = WayfindingSafeGreen,
@@ -36,11 +45,11 @@ private val ExpressiveDarkColorScheme = darkColorScheme(
     errorContainer = Color(0xFF5C130D),
     onErrorContainer = Color(0xFFFCA5A5),
 
-    background = Color(0xFF0A1628),          // Deep Navy Background
+    background = WayfindingMidnightDark,
     onBackground = WayfindingWarmOffWhite,
-    surface = Color(0xFF132847),             // Dark Navy Surface
+    surface = Color(0xFF141924),
     onSurface = WayfindingWarmOffWhite,
-    surfaceVariant = Color(0xFF1E3A66),
+    surfaceVariant = Color(0xFF1E283C),
     onSurfaceVariant = Color(0xFFCBD5E1)
 )
 
@@ -66,15 +75,15 @@ private val ExpressiveLightColorScheme = lightColorScheme(
     errorContainer = Color(0xFFFEE2E2),
     onErrorContainer = Color(0xFF991B1B),
 
-    background = WayfindingWarmOffWhite,     // Warm Off-White Background
+    background = Color.White,
     onBackground = WayfindingNavy,
-    surface = Color.White,                   // Pure White Surface
+    surface = Color.White,
     onSurface = WayfindingNavy,
     surfaceVariant = Color(0xFFEBE8E1),
     onSurfaceVariant = Color(0xFF475569)
 )
 
-// Expressive Shapes Token Definition (Large corners on hero, smaller elsewhere)
+// Expressive Shapes Token Definition
 val ExpressiveShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
@@ -84,15 +93,30 @@ val ExpressiveShapes = Shapes(
 )
 
 /**
- * Material 3 Expressive Theme wrapper for Emergency Direction.
- * Enforces bold, calm "wayfinding" safety colors and disables dynamic color.
+ * Material 3 Expressive Theme wrapper supporting AppThemeMode (LIGHT, DARK, SYSTEM).
+ * Leverages Android 12-16 Material You Dynamic Color when following System Theme.
  */
 @Composable
 fun MaterialExpressiveTheme(
+    themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     useDarkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    val colorScheme = if (useDarkTheme) ExpressiveDarkColorScheme else ExpressiveLightColorScheme
+    val context = LocalContext.current
+
+    val isDark = when (themeMode) {
+        AppThemeMode.LIGHT -> false
+        AppThemeMode.DARK -> true
+        AppThemeMode.SYSTEM -> useDarkTheme
+    }
+
+    val colorScheme = when {
+        themeMode == AppThemeMode.SYSTEM && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+            if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        }
+        isDark -> ExpressiveDarkColorScheme
+        else -> ExpressiveLightColorScheme
+    }
 
     MaterialTheme(
         colorScheme = colorScheme,

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+
+    <!-- White Circular Embellishment Plate (160dp Diameter in Center) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M144,144m-80,0a80,80 0 1,1 160,0a80,80 0 1,1 -160,0" />
+
+    <!-- Safety Red Circular Outer Glow Ring -->
+    <path
+        android:strokeColor="#E53935"
+        android:strokeWidth="6"
+        android:pathData="M144,144m-78,0a78,78 0 1,1 156,0a78,78 0 1,1 -156,0" />
+
+    <!-- Scaled Compass Emblem centered at 144, 144 -->
+    <!-- Outer Navy Ring -->
+    <path
+        android:fillColor="#0D1326"
+        android:pathData="M144,84C110.86,84 84,110.86 84,144C84,177.14 110.86,204 144,204C177.14,204 204,177.14 204,144C204,110.86 177.14,84 144,84ZM144,192C117.5,192 96,170.5 96,144C96,117.5 117.5,96 144,96C170.5,96 192,117.5 192,144C192,170.5 170.5,192 144,192Z" />
+
+    <!-- Inner White Ring -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M144,96C117.5,96 96,117.5 96,144C96,170.5 117.5,192 144,192C170.5,192 192,170.5 192,144C192,117.5 170.5,96 144,96ZM144,180C124.12,180 108,163.88 108,144C108,124.12 124.12,108 144,108C163.88,108 180,124.12 180,144C180,163.88 163.88,180 144,180Z" />
+
+    <!-- Four Cardinal Blocks -->
+    <path android:fillColor="#E53935" android:pathData="M134,76h20v20h-20z" />
+    <path android:fillColor="#0D1326" android:pathData="M132,74h24v4h-24zM132,94h24v4h-24zM132,74h4v24h-4zM152,74h4v24h-4z" />
+
+    <path android:fillColor="#E53935" android:pathData="M134,192h20v20h-20z" />
+    <path android:fillColor="#0D1326" android:pathData="M132,190h24v4h-24zM132,210h24v4h-24zM132,190h4v24h-4zM152,190h4v24h-4z" />
+
+    <path android:fillColor="#E53935" android:pathData="M76,134h20v20h-20z" />
+    <path android:fillColor="#0D1326" android:pathData="M74,132h24v4h-24zM74,152h24v4h-24zM74,132h4v24h-4zM94,132h4v24h-4z" />
+
+    <path android:fillColor="#E53935" android:pathData="M192,134h20v20h-20z" />
+    <path android:fillColor="#0D1326" android:pathData="M190,132h24v4h-24zM190,152h24v4h-24zM190,132h4v24h-4zM210,132h4v24h-4z" />
+
+    <!-- Diagonal Needle -->
+    <path android:fillColor="#FFB300" android:pathData="M144,144 L180,92 L152,132 Z" />
+    <path android:fillColor="#0D1326" android:pathData="M144,144 L108,196 L136,156 Z" />
+
+    <path android:strokeColor="#0D1326" android:strokeWidth="3" android:pathData="M180,92 L152,132 L144,144 L108,196 L136,156 L144,144 Z" />
+
+    <!-- Pivot -->
+    <path android:fillColor="#0D1326" android:pathData="M144,144m-10,0a10,10 0 1,1 20,0a10,10 0 1,1 -20,0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M144,144m-4,0a4,4 0 1,1 8,0a4,4 0 1,1 -8,0" />
+
+</vector>

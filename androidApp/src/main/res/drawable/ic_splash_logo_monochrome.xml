@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+
+    <!-- Monochrome Outer Compass Ring -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M144,84C110.86,84 84,110.86 84,144C84,177.14 110.86,204 144,204C177.14,204 204,177.14 204,144C204,110.86 177.14,84 144,84ZM144,192C117.5,192 96,170.5 96,144C96,117.5 117.5,96 144,96C170.5,96 192,117.5 192,144C192,170.5 170.5,192 144,192Z" />
+
+    <!-- Cardinal Blocks -->
+    <path android:fillColor="#000000" android:pathData="M132,74h24v24h-24zM132,190h24v24h-24zM74,132h24v24h-24zM190,132h24v24h-24z" />
+
+    <!-- Diagonal Needle -->
+    <path android:fillColor="#000000" android:pathData="M144,144 L180,92 L152,132 L108,196 L136,156 Z" />
+
+    <!-- Pivot -->
+    <path android:fillColor="#000000" android:pathData="M144,144m-12,0a12,12 0 1,1 24,0a12,12 0 1,1 -24,0" />
+
+</vector>

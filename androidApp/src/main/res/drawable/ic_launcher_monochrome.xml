@@ -5,21 +5,24 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Outer Shield & Assembly Perimeter -->
+    <!-- Outer Compass Ring Silhouette -->
     <path
-        android:pathData="M54,18 L81,28 V55 C81,75 67.5,92 54,98 C40.5,92 27,75 27,55 V28 L54,18 Z"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"/>
+        android:fillColor="#000000"
+        android:pathData="M54,24C37.43,24 24,37.43 24,54C24,70.57 37.43,84 54,84C70.57,84 84,70.57 84,54C84,37.43 70.57,24 54,24ZM54,78C40.75,78 30,67.25 30,54C30,40.75 40.75,30 54,30C67.25,30 78,40.75 78,54C78,67.25 67.25,78 54,78Z" />
 
-    <!-- Assembly Point Core Ring -->
+    <!-- Cardinal Blocks -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,68m-8,0a8,8 0 1,1 16,0a8,8 0 1,1 -16,0"/>
+        android:fillColor="#000000"
+        android:pathData="M48,19h12v12h-12zM48,77h12v12h-12zM19,48h12v12h-12zM77,48h12v12h-12z" />
 
-    <!-- Upward Directional Evacuation Arrow -->
+    <!-- Diagonal Compass Needle -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,30 L68,50 H59 V68 H49 V50 H40 L54,30 Z"/>
+        android:fillColor="#000000"
+        android:pathData="M54,54 L72,28 L58,48 L36,80 L50,60 Z" />
+
+    <!-- Center Pivot -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M54,54m-6,0a6,6 0 1,1 12,0a6,6 0 1,1 -12,0" />
+
 </vector>

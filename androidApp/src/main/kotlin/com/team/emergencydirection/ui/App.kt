@@ -29,6 +29,7 @@ import com.team.emergencydirection.repository.RollCallRepository
 import com.team.emergencydirection.repository.SchoolRepository
 import com.team.emergencydirection.ui.components.*
 import com.team.emergencydirection.ui.screens.*
+import com.team.emergencydirection.ui.screens.onboarding.SplashScreen
 import com.team.emergencydirection.ui.theme.*
 import com.team.emergencydirection.util.PdfReportExporter
 import kotlinx.coroutines.launch
