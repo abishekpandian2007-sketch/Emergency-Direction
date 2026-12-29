@@ -33,6 +33,7 @@ import com.team.emergencydirection.repository.RollCallRepository
 import com.team.emergencydirection.repository.SchoolRepository
 import com.team.emergencydirection.ui.components.*
 import com.team.emergencydirection.ui.screens.*
+import com.team.emergencydirection.ui.screens.more.MoreScreen
 import com.team.emergencydirection.ui.screens.onboarding.SplashScreen
 import com.team.emergencydirection.ui.theme.*
 import com.team.emergencydirection.util.PdfReportExporter
@@ -349,68 +350,13 @@ fun App(
                             onCancel = { currentScreen = Screen.HOME }
                         )
                         Screen.MORE -> {
-                            LazyColumn(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                item {
-                                    Text(
-                                        text = "ADDITIONAL EVACUATION TOOLS",
-                                        color = MaterialTheme.colorScheme.primary,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Text(
-                                        text = "More Options & System Commands",
-                                        color = MaterialTheme.colorScheme.onBackground,
-                                        fontSize = 18.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(bottom = 8.dp)
-                                    )
+                            MoreScreen(
+                                user = user,
+                                onNavigateTo = { currentScreen = it },
+                                onSignOutClick = {
+                                    coroutineScope.launch { authRepository.signOut() }
                                 }
-
-                                item {
-                                    ExpressiveButton(
-                                        text = "🎒 Emergency Evacuation Kit Checklist",
-                                        onClick = { currentScreen = Screen.KIT },
-                                        containerColor = MaterialTheme.colorScheme.surface,
-                                        contentColor = MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
-
-                                item {
-                                    ExpressiveButton(
-                                        text = "🩹 Offline First Aid Guides",
-                                        onClick = { currentScreen = Screen.FIRST_AID },
-                                        containerColor = MaterialTheme.colorScheme.surface,
-                                        contentColor = MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
-
-                                if (user.role == UserRole.TEACHER || user.role == UserRole.ADMIN) {
-                                    item {
-                                        ExpressiveButton(
-                                            text = "📋 Teacher Class Roll Call Command",
-                                            onClick = { currentScreen = Screen.ROLL_CALL },
-                                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer
-                                        )
-                                    }
-                                }
-
-                                if (user.role == UserRole.ADMIN) {
-                                    item {
-                                        ExpressiveButton(
-                                            text = "🛠️ Admin Evacuation Command Hub",
-                                            onClick = { currentScreen = Screen.ADMIN },
-                                            containerColor = MaterialTheme.colorScheme.errorContainer,
-                                            contentColor = MaterialTheme.colorScheme.onErrorContainer
-                                        )
-                                    }
-                                }
-                            }
+                            )
                         }
                         Screen.KIT -> EmergencyKitScreen(onBack = { currentScreen = Screen.MORE })
                         Screen.FIRST_AID -> FirstAidScreen(onCallEmergency112 = { }, onBack = { currentScreen = Screen.MORE })
