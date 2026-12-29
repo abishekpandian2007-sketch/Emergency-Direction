@@ -1,6 +1,9 @@
 import SwiftUI
 import Shared
 
+/**
+ * Root SwiftUI Content View binding directly to Shared KMP State.
+ */
 struct ContentView: View {
     @State private var currentUser: User? = User(
         uid: "stu-101",
@@ -15,35 +18,7 @@ struct ContentView: View {
 
     var body: some View {
         if let user = currentUser {
-            NavigationView {
-                TabView {
-                    HomeView(user: user)
-                        .tabItem {
-                            Label("Home", systemImage: "house.fill")
-                        }
-
-                    AlertsView()
-                        .tabItem {
-                            Label("Alerts", systemImage: "exclamationmark.triangle.fill")
-                        }
-
-                    CampusMapView()
-                        .tabItem {
-                            Label("Map", systemImage: "map.fill")
-                        }
-
-                    SosView()
-                        .tabItem {
-                            Label("SOS", systemImage: "sos.circle.fill")
-                        }
-
-                    AdminPanelView()
-                        .tabItem {
-                            Label("More", systemImage: "ellipsis.circle.fill")
-                        }
-                }
-                .accentColor(Color(red: 0.06, green: 0.14, blue: 0.25))
-            }
+            AppNavigationView(user: user)
         } else {
             SignInView(onSignInSuccess: { user in
                 currentUser = user
