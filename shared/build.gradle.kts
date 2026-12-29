@@ -37,6 +37,7 @@ kotlin {
     }
     sourceSets {
         commonMain.dependencies {
+            implementation(libs.koin.core)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
         }
