@@ -1,5 +1,11 @@
 package com.team.emergencydirection
 
-import androidx.compose.ui.window.ComposeUIViewController
+import com.team.emergencydirection.model.EvacuationStateResolver
 
-fun MainViewController() = ComposeUIViewController { App() }
+/**
+ * Native iOS Entry Helper.
+ * Exposes shared KMP State Resolution Engine and Repositories to SwiftUI.
+ */
+class SharedIosStateProvider {
+    val resolver = EvacuationStateResolver
+}

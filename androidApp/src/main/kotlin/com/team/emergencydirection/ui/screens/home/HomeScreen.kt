@@ -35,12 +35,8 @@ import com.team.emergencydirection.model.SafeRoute
 import com.team.emergencydirection.model.SeverityLevel
 import com.team.emergencydirection.model.User
 import com.team.emergencydirection.model.UserRole
-import com.team.emergencydirection.theme.MaterialExpressiveTheme
-import com.team.emergencydirection.theme.WayfindingAmber
-import com.team.emergencydirection.theme.WayfindingEmergencyRed
-import com.team.emergencydirection.theme.WayfindingNavy
-import com.team.emergencydirection.theme.WayfindingSafeGreen
-import com.team.emergencydirection.theme.WayfindingWarmOffWhite
+import com.team.emergencydirection.ui.theme.*
+import com.team.emergencydirection.ui.components.*
 
 /**
  * Material 3 Expressive Student Home Screen — Variation A (Industrial Safety Signage).

@@ -1,4 +1,4 @@
-package com.team.emergencydirection
+package com.team.emergencydirection.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.team.emergencydirection.model.DisasterAlert
 import com.team.emergencydirection.model.DisasterType
 import com.team.emergencydirection.model.DrillReport
 import com.team.emergencydirection.model.EvacuationStateResolver
@@ -26,21 +27,9 @@ import com.team.emergencydirection.repository.FirebaseRollCallRepository
 import com.team.emergencydirection.repository.FirebaseSchoolRepository
 import com.team.emergencydirection.repository.RollCallRepository
 import com.team.emergencydirection.repository.SchoolRepository
-import com.team.emergencydirection.theme.MaterialExpressiveTheme
-import com.team.emergencydirection.ui.components.ExpressiveButton
-import com.team.emergencydirection.ui.screens.AdminPanelScreen
-import com.team.emergencydirection.ui.screens.AlertDetailScreen
-import com.team.emergencydirection.ui.screens.AlertsScreen
-import com.team.emergencydirection.ui.screens.CampusMapScreen
-import com.team.emergencydirection.ui.screens.DrillReportScreen
-import com.team.emergencydirection.ui.screens.EmergencyKitScreen
-import com.team.emergencydirection.ui.screens.FirstAidScreen
-import com.team.emergencydirection.ui.screens.HomeScreen
-import com.team.emergencydirection.ui.screens.PermissionOnboardingScreen
-import com.team.emergencydirection.ui.screens.RollCallScreen
-import com.team.emergencydirection.ui.screens.SignInScreen
-import com.team.emergencydirection.ui.screens.SosScreen
-import com.team.emergencydirection.ui.screens.SplashScreen
+import com.team.emergencydirection.ui.components.*
+import com.team.emergencydirection.ui.screens.*
+import com.team.emergencydirection.ui.theme.*
 import com.team.emergencydirection.util.PdfReportExporter
 import kotlinx.coroutines.launch
 
@@ -94,7 +83,7 @@ fun App(
             else Screen.HOME
         )
     }
-    var selectedAlertForDetail by remember { mutableStateOf<com.team.emergencydirection.model.DisasterAlert?>(null) }
+    var selectedAlertForDetail by remember { mutableStateOf<DisasterAlert?>(null) }
     var activeDrillReport by remember { mutableStateOf<DrillReport?>(null) }
     var unauthenticatedFirstAidActive by remember { mutableStateOf(false) }
 

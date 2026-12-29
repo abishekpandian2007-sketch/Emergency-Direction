@@ -30,11 +30,8 @@ import com.team.emergencydirection.model.SchoolClass
 import com.team.emergencydirection.model.SeverityLevel
 import com.team.emergencydirection.model.UserManagementItem
 import com.team.emergencydirection.model.UserRole
-import com.team.emergencydirection.theme.MaterialExpressiveTheme
-import com.team.emergencydirection.theme.WayfindingAmber
-import com.team.emergencydirection.theme.WayfindingEmergencyRed
-import com.team.emergencydirection.theme.WayfindingNavy
-import com.team.emergencydirection.theme.WayfindingSafeGreen
+import com.team.emergencydirection.ui.theme.*
+import com.team.emergencydirection.ui.components.*
 import com.team.emergencydirection.ui.components.ExpressiveButton
 
 enum class AdminTab(val label: String) {

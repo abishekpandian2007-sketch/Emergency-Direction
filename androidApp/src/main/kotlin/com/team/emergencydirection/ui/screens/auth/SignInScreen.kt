@@ -20,8 +20,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.team.emergencydirection.model.AuthState
-import com.team.emergencydirection.theme.MaterialExpressiveTheme
-import com.team.emergencydirection.theme.WayfindingNavy
+import com.team.emergencydirection.ui.theme.*
 import com.team.emergencydirection.ui.components.ExpressiveButton
 
 /**
@@ -158,7 +157,8 @@ fun SignInScreen(
             }
 
             // Error Feedback Banner
-            if (authState.errorMessage != null) {
+            val errMessage = authState.errorMessage
+            if (errMessage != null) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Surface(
                     color = MaterialTheme.colorScheme.errorContainer,
@@ -166,7 +166,7 @@ fun SignInScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = authState.errorMessage,
+                        text = errMessage,
                         color = MaterialTheme.colorScheme.onErrorContainer,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,

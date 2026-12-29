@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.sp
 import com.team.emergencydirection.model.DisasterAlert
 import com.team.emergencydirection.model.DisasterType
 import com.team.emergencydirection.model.SeverityLevel
-import com.team.emergencydirection.theme.MaterialExpressiveTheme
+import com.team.emergencydirection.ui.theme.MaterialExpressiveTheme
 
 enum class AlertFilter(val label: String) {
     ALL("All Alerts"),

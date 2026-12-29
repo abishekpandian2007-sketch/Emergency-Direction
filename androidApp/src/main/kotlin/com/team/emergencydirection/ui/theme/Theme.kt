@@ -1,4 +1,4 @@
-package com.team.emergencydirection.theme
+package com.team.emergencydirection.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape

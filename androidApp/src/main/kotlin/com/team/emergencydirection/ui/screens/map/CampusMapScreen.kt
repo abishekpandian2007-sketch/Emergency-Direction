@@ -25,12 +25,8 @@ import com.team.emergencydirection.model.EvacuationPlan
 import com.team.emergencydirection.model.EvacuationStateResolver
 import com.team.emergencydirection.model.PositionSource
 import com.team.emergencydirection.model.SafeRoute
-import com.team.emergencydirection.theme.MaterialExpressiveTheme
-import com.team.emergencydirection.theme.WayfindingAmber
-import com.team.emergencydirection.theme.WayfindingEmergencyRed
-import com.team.emergencydirection.theme.WayfindingNavy
-import com.team.emergencydirection.theme.WayfindingSafeGreen
-import com.team.emergencydirection.theme.WayfindingWarmOffWhite
+import com.team.emergencydirection.ui.theme.*
+import com.team.emergencydirection.ui.components.*
 
 /**
  * Expressive Campus Evacuation Navigation Map Screen — Variation A Art Direction.

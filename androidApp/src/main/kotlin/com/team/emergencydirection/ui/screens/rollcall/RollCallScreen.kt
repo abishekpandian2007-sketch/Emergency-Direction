@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.sp
 import com.team.emergencydirection.model.RollCallSummary
 import com.team.emergencydirection.model.StudentRollCallItem
 import com.team.emergencydirection.model.StudentSafetyStatus
-import com.team.emergencydirection.theme.MaterialExpressiveTheme
+import com.team.emergencydirection.ui.theme.MaterialExpressiveTheme
 import com.team.emergencydirection.ui.components.ButtonGroupItem
 import com.team.emergencydirection.ui.components.ExpressiveButton
 import com.team.emergencydirection.ui.components.ExpressiveButtonGroup
