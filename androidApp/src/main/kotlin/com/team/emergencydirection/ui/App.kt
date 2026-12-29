@@ -36,6 +36,8 @@ import com.team.emergencydirection.ui.screens.*
 import com.team.emergencydirection.ui.screens.alerts.AlertDetailScreen
 import com.team.emergencydirection.ui.screens.alerts.AlertsScreen
 import com.team.emergencydirection.ui.screens.admin.AdminPanelScreen
+import com.team.emergencydirection.ui.screens.firstaid.FirstAidScreen
+import com.team.emergencydirection.ui.screens.kit.EmergencyKitScreen
 import com.team.emergencydirection.ui.screens.more.MoreScreen
 import com.team.emergencydirection.ui.screens.rollcall.RollCallScreen
 import com.team.emergencydirection.ui.screens.onboarding.SplashScreen
