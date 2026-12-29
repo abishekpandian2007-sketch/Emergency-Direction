@@ -2,7 +2,6 @@ package com.team.emergencydirection.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -14,19 +13,23 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.team.emergencydirection.model.DisasterType
-import com.team.emergencydirection.ui.components.ButtonGroupItem
 import com.team.emergencydirection.ui.components.ExpressiveButton
-import com.team.emergencydirection.ui.components.ExpressiveButtonGroup
 import com.team.emergencydirection.ui.components.ExpressiveSosButton
 
+/**
+ * Material 3 Expressive SOS Screen.
+ * Features: Large hold button with progress ring, emergency types in 2x2 grid,
+ * Call 112 always visible, accessible 1-tap with Confirm Dialog (prevents accidental sends),
+ * and zero emojis.
+ */
 @Composable
 fun SosScreen(
-    isDemoMode: Boolean = true,
     onTriggerSos: (disasterType: DisasterType) -> Unit,
     onCallEmergency112: () -> Unit,
     onCancel: () -> Unit
 ) {
     var selectedReason by remember { mutableStateOf(DisasterType.FLOOD) }
+    var showConfirmDialog by remember { mutableStateOf(false) }
     var sosSentMessage by remember { mutableStateOf<String?>(null) }
 
     Column(
@@ -52,55 +55,117 @@ fun SosScreen(
                 color = MaterialTheme.colorScheme.onBackground,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(bottom = 12.dp)
+                modifier = Modifier.padding(bottom = 10.dp)
             )
 
-            if (isDemoMode) {
-                Surface(
-                    color = MaterialTheme.colorScheme.tertiaryContainer,
-                    shape = RoundedCornerShape(8.dp),
-                    modifier = Modifier.padding(bottom = 12.dp)
-                ) {
-                    Text(
-                        text = "🎮 DEMO MODE: SOS dispatch to teachers & admins is SIMULATED.",
-                        color = MaterialTheme.colorScheme.onTertiaryContainer,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                    )
-                }
-            }
-
-            // Reason Selector
+            // Emergency Reason 2x2 Grid
             Text(
                 text = "Select Emergency Type:",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 12.sp,
-                modifier = Modifier.padding(bottom = 6.dp)
+                modifier = Modifier.padding(bottom = 8.dp)
             )
 
-            ExpressiveButtonGroup(
-                items = DisasterType.entries.map { type ->
-                    ButtonGroupItem(type, type.label.substringBefore(" "), "🚨")
-                },
-                selectedItem = selectedReason,
-                onItemSelected = { selectedReason = it },
-                selectedContainerColor = MaterialTheme.colorScheme.error,
-                selectedContentColor = Color.White
-            )
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val gridItems = listOf(
+                    DisasterType.FLOOD to "Flood Emergency",
+                    DisasterType.EARTHQUAKE to "Trapped / Collapse",
+                    DisasterType.CYCLONE to "Severe Storm / Wind",
+                    DisasterType.LANDSLIDE to "Medical Assistance"
+                )
 
-            Spacer(modifier = Modifier.height(20.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val type1 = gridItems[0].first
+                    val label1 = gridItems[0].second
+                    FilterChip(
+                        selected = selectedReason == type1,
+                        onClick = { selectedReason = type1 },
+                        label = { Text(label1, fontSize = 11.sp) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.error,
+                            selectedLabelColor = Color.White
+                        ),
+                        modifier = Modifier.weight(1f)
+                    )
 
-            // SOS Press and Hold Trigger
+                    val type2 = gridItems[1].first
+                    val label2 = gridItems[1].second
+                    FilterChip(
+                        selected = selectedReason == type2,
+                        onClick = { selectedReason = type2 },
+                        label = { Text(label2, fontSize = 11.sp) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.error,
+                            selectedLabelColor = Color.White
+                        ),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val type3 = gridItems[2].first
+                    val label3 = gridItems[2].second
+                    FilterChip(
+                        selected = selectedReason == type3,
+                        onClick = { selectedReason = type3 },
+                        label = { Text(label3, fontSize = 11.sp) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.error,
+                            selectedLabelColor = Color.White
+                        ),
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    val type4 = gridItems[3].first
+                    val label4 = gridItems[3].second
+                    FilterChip(
+                        selected = selectedReason == type4,
+                        onClick = { selectedReason = type4 },
+                        label = { Text(label4, fontSize = 11.sp) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.error,
+                            selectedLabelColor = Color.White
+                        ),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(18.dp))
+
+            // Large Hold SOS Button
             ExpressiveSosButton(
                 onSosTriggered = {
                     onTriggerSos(selectedReason)
-                    sosSentMessage = "🚨 SOS Distress Alert Dispatched (${if (isDemoMode) "SIMULATED DEMO" else "LIVE"}) to Springfield Teachers & Admins."
+                    sosSentMessage = "SOS Distress Alert Dispatched to Springfield Teachers & Admins."
                 }
             )
 
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Accessible 1-Tap Alternative Button with Confirmation Dialog
+            OutlinedButton(
+                onClick = { showConfirmDialog = true },
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                modifier = Modifier
+                    .fillMaxWidth(0.85f)
+                    .defaultMinSize(minHeight = 44.dp)
+            ) {
+                Text("1-Tap Accessible SOS (Requires Confirmation)", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
+
             if (sosSentMessage != null) {
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(12.dp))
                 Surface(
                     color = MaterialTheme.colorScheme.errorContainer,
                     shape = RoundedCornerShape(12.dp),
@@ -118,7 +183,7 @@ fun SosScreen(
             }
         }
 
-        // Bottom Actions: Call 112 & Cancel
+        // Call 112 Always Visible at Bottom
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -131,7 +196,7 @@ fun SosScreen(
                     .fillMaxWidth()
                     .defaultMinSize(minHeight = 48.dp)
             ) {
-                Text("📞 CALL 112 EMERGENCY SERVICES", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text("CALL 112 EMERGENCY SERVICES", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             }
 
             OutlinedButton(
@@ -144,5 +209,31 @@ fun SosScreen(
                 Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
             }
         }
+    }
+
+    // Accessible 1-Tap SOS Confirmation Step Dialog (Prevents Accidental Sends)
+    if (showConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = { showConfirmDialog = false },
+            title = { Text("Confirm Emergency SOS Dispatch") },
+            text = { Text("Are you sure you want to send a high-priority emergency distress signal for ${selectedReason.label}?") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showConfirmDialog = false
+                        onTriggerSos(selectedReason)
+                        sosSentMessage = "SOS Distress Alert Dispatched to Springfield Teachers & Admins."
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text("Confirm SOS", color = Color.White, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showConfirmDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 }

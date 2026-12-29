@@ -11,11 +11,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.team.emergencydirection.model.RollCallSummary
 import com.team.emergencydirection.model.StudentRollCallItem
 import com.team.emergencydirection.model.StudentSafetyStatus
+import com.team.emergencydirection.theme.MaterialExpressiveTheme
 import com.team.emergencydirection.ui.components.ButtonGroupItem
 import com.team.emergencydirection.ui.components.ExpressiveButton
 import com.team.emergencydirection.ui.components.ExpressiveButtonGroup
@@ -73,7 +75,7 @@ fun RollCallScreen(
             ) {
                 Column {
                     Text(
-                        text = if (isDrillActive) "🚨 ACTIVE DISASTER DRILL" else "TEACHER ROLL CALL COMMAND",
+                        text = if (isDrillActive) "ACTIVE DISASTER DRILL" else "TEACHER ROLL CALL COMMAND",
                         color = if (isDrillActive) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.primary,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
@@ -143,7 +145,7 @@ fun RollCallScreen(
                     modifier = Modifier.padding(10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text("INJURED 🚨", color = MaterialTheme.colorScheme.onErrorContainer, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("INJURED", color = MaterialTheme.colorScheme.onErrorContainer, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     Text("${summary.injuredCount}", color = MaterialTheme.colorScheme.onErrorContainer, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 }
             }
@@ -213,7 +215,7 @@ fun RollCallScreen(
                             items = listOf(
                                 ButtonGroupItem(StudentSafetyStatus.SAFE, "SAFE", "✅"),
                                 ButtonGroupItem(StudentSafetyStatus.MISSING, "MISSING", "⚠️"),
-                                ButtonGroupItem(StudentSafetyStatus.INJURED, "INJURED", "🚨")
+                                ButtonGroupItem(StudentSafetyStatus.INJURED, "INJURED")
                             ),
                             selectedItem = student.status,
                             onItemSelected = { newStatus ->
@@ -257,6 +259,28 @@ fun RollCallScreen(
                 isLoading = isSubmitting,
                 containerColor = MaterialTheme.colorScheme.secondary,
                 contentColor = MaterialTheme.colorScheme.onSecondary
+            )
+        }
+    }
+}
+
+@Preview(name = "Roll Call Screen Preview")
+@Composable
+fun RollCallScreenPreview() {
+    MaterialExpressiveTheme(useDarkTheme = true) {
+        Surface {
+            RollCallScreen(
+                summary = RollCallSummary("class-10a", "Grade 10-A", 2, 1, 1, 4),
+                students = listOf(
+                    StudentRollCallItem("1", "Asha Sharma", "class-10a", StudentSafetyStatus.SAFE, "11:42 AM", "South Auditorium Area B"),
+                    StudentRollCallItem("2", "Rohan Verma", "class-10a", StudentSafetyStatus.SAFE, "11:45 AM", "South Auditorium Area B"),
+                    StudentRollCallItem("3", "Kiran Patel", "class-10a", StudentSafetyStatus.MISSING, null, "South Auditorium Area B"),
+                    StudentRollCallItem("4", "Meena Joshi", "class-10a", StudentSafetyStatus.INJURED, "11:48 AM", "South Auditorium Area B")
+                ),
+                isDrillActive = true,
+                onUpdateStatus = { _, _ -> },
+                onBroadcastCheckIn = {},
+                onCompleteDrill = {}
             )
         }
     }

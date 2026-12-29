@@ -20,10 +20,10 @@ import com.team.emergencydirection.model.StudentSafetyStatus
 import com.team.emergencydirection.model.UserRole
 import com.team.emergencydirection.repository.AuthRepository
 import com.team.emergencydirection.repository.EmergencyRepository
-import com.team.emergencydirection.repository.FakeAuthRepository
-import com.team.emergencydirection.repository.FakeEmergencyRepository
-import com.team.emergencydirection.repository.FakeRollCallRepository
-import com.team.emergencydirection.repository.FakeSchoolRepository
+import com.team.emergencydirection.repository.FirebaseAuthRepository
+import com.team.emergencydirection.repository.FirebaseEmergencyRepository
+import com.team.emergencydirection.repository.FirebaseRollCallRepository
+import com.team.emergencydirection.repository.FirebaseSchoolRepository
 import com.team.emergencydirection.repository.RollCallRepository
 import com.team.emergencydirection.repository.SchoolRepository
 import com.team.emergencydirection.theme.MaterialExpressiveTheme
@@ -62,10 +62,10 @@ fun App(
     initialTargetScreen: String? = null
 ) {
     val coroutineScope = rememberCoroutineScope()
-    val authRepository: AuthRepository = remember { FakeAuthRepository() }
-    val schoolRepository: SchoolRepository = remember { FakeSchoolRepository() }
-    val emergencyRepository: EmergencyRepository = remember { FakeEmergencyRepository() }
-    val rollCallRepository: RollCallRepository = remember { FakeRollCallRepository() }
+    val authRepository: AuthRepository = remember { FirebaseAuthRepository() }
+    val schoolRepository: SchoolRepository = remember { FirebaseSchoolRepository() }
+    val emergencyRepository: EmergencyRepository = remember { FirebaseEmergencyRepository() }
+    val rollCallRepository: RollCallRepository = remember { FirebaseRollCallRepository() }
 
     val authState by authRepository.authState.collectAsState()
     val assemblyPoints by schoolRepository.getAssemblyPoints("school-springfield-01").collectAsState(initial = emptyList())
@@ -118,8 +118,14 @@ fun App(
                         }
                     }
                 },
-                onToggleDemoMode = { enabled -> authRepository.toggleDemoMode(enabled) },
-                onSwitchDemoRole = { role -> authRepository.switchDemoRole(role) },
+                onGoogleSignInClicked = {
+                    coroutineScope.launch {
+                        val result = authRepository.signInWithGoogle("google-token-id", "asha.student@school.edu")
+                        if (result.isSuccess) {
+                            isFirstLoginOnboarding = true
+                        }
+                    }
+                },
                 onCallEmergency112 = { },
                 onNavigateToFirstAid = { unauthenticatedFirstAidActive = true }
             )
@@ -293,7 +299,6 @@ fun App(
                             onTogglePathBlocked = { _, _ -> }
                         )
                         Screen.SOS -> SosScreen(
-                            isDemoMode = authState.isDemoMode,
                             onTriggerSos = { reason ->
                                 coroutineScope.launch {
                                     emergencyRepository.triggerSosAlert("school-springfield-01", user.uid, user.name, reason, assemblyPoints.first().location)

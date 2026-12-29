@@ -11,11 +11,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.team.emergencydirection.model.DisasterAlert
+import com.team.emergencydirection.model.DisasterType
+import com.team.emergencydirection.model.SeverityLevel
+import com.team.emergencydirection.theme.MaterialExpressiveTheme
 import com.team.emergencydirection.ui.components.ExpressiveButton
 
+/**
+ * Material 3 Expressive Alert Detail Screen.
+ * Zero emojis, clear step-by-step checklist, direct "Start Evacuation" action button.
+ */
 @Composable
 fun AlertDetailScreen(
     alert: DisasterAlert,
@@ -149,10 +157,26 @@ fun AlertDetailScreen(
         Spacer(modifier = Modifier.height(12.dp))
 
         ExpressiveButton(
-            text = "View Safe Route on Map ➔",
+            text = "Start Evacuation ➔",
             onClick = onNavigateToRoute,
             containerColor = MaterialTheme.colorScheme.error,
             contentColor = Color.White
         )
+    }
+}
+
+@Preview(name = "Alert Detail Screen Preview")
+@Composable
+fun AlertDetailScreenPreview() {
+    val sampleAlert = DisasterAlert(
+        "1", DisasterType.FLOOD, "Flash Flood Evacuation Warning", SeverityLevel.RED,
+        "Rising water levels near Riverside District. Evacuate to higher ground immediately.",
+        listOf("Proceed via Science Block Corridor to Area B.", "Report directly to South Auditorium Area B.", "Check in with Ms. Kapoor upon arrival."),
+        "11:40 AM", 0.4
+    )
+    MaterialExpressiveTheme(useDarkTheme = true) {
+        Surface {
+            AlertDetailScreen(alert = sampleAlert, onNavigateToRoute = {}, onBack = {})
+        }
     }
 }

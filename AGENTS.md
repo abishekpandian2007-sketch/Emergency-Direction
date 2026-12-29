@@ -11,7 +11,7 @@ School disaster evacuation app for the problem statement "Disaster Preparedness 
 ## Structure and code
 - Screens, models and business logic go in `commonMain`.
 - Platform code (location, Bluetooth, notifications, maps) stays in `androidMain` / `iosMain`, behind shared interfaces.
-- Data access goes through repository interfaces. Keep the sample-data implementations for demos and tests.
+- Data access goes through repository interfaces. The app must show ONLY data fetched from Firebase. All sample repositories, demo role switchers, simulated data, hardcoded placeholders, and fake fallbacks are strictly removed from the production app code.
 - UI reference: `docs/ui.pdf`. Its "SafeHaven" name is replaced by "Emergency Direction".
 
 ## Roles

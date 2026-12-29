@@ -19,8 +19,7 @@ data class User(
 data class AuthState(
     val currentUser: User? = null,
     val isLoading: Boolean = false,
-    val errorMessage: String? = null,
-    val isDemoMode: Boolean = true
+    val errorMessage: String? = null
 )
 
 enum class DisasterType(val label: String, val iconName: String) {
