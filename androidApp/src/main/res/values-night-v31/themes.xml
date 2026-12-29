@@ -7,10 +7,9 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
-    <!-- Android 12-16 System Splash Screen API Theme with Dark System Neutral Color -->
+    <!-- Android 16 System Splash Screen API Theme (Dark Default for Video Handoff) -->
     <style name="Theme.EmergencyDirection.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@android:color/system_neutral1_900</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="windowSplashScreenBackground">#0E1118</item>
         <item name="postSplashScreenTheme">@style/Theme.EmergencyDirection</item>
     </style>
 </resources>
