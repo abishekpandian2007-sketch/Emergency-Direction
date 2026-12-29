@@ -3,6 +3,8 @@ package com.team.emergencydirection.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -13,14 +15,20 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.team.emergencydirection.model.AssemblyPoint
+import com.team.emergencydirection.model.BlockedPath
 import com.team.emergencydirection.model.DisasterAlert
 import com.team.emergencydirection.model.DisasterType
 import com.team.emergencydirection.model.DrillReport
+import com.team.emergencydirection.model.EvacuationPlan
 import com.team.emergencydirection.model.EvacuationStateResolver
 import com.team.emergencydirection.model.RollCallSummary
+import com.team.emergencydirection.model.SafeRoute
 import com.team.emergencydirection.model.StudentSafetyStatus
 import com.team.emergencydirection.model.UserRole
 import com.team.emergencydirection.repository.AuthRepository
@@ -33,29 +41,29 @@ import com.team.emergencydirection.repository.RollCallRepository
 import com.team.emergencydirection.repository.SchoolRepository
 import com.team.emergencydirection.ui.components.*
 import com.team.emergencydirection.ui.screens.*
+import com.team.emergencydirection.ui.screens.admin.AdminPanelScreen
 import com.team.emergencydirection.ui.screens.alerts.AlertDetailScreen
 import com.team.emergencydirection.ui.screens.alerts.AlertsScreen
-import com.team.emergencydirection.ui.screens.admin.AdminPanelScreen
 import com.team.emergencydirection.ui.screens.firstaid.FirstAidScreen
 import com.team.emergencydirection.ui.screens.kit.EmergencyKitScreen
 import com.team.emergencydirection.ui.screens.more.MoreScreen
-import com.team.emergencydirection.ui.screens.rollcall.RollCallScreen
 import com.team.emergencydirection.ui.screens.onboarding.SplashScreen
+import com.team.emergencydirection.ui.screens.rollcall.RollCallScreen
 import com.team.emergencydirection.ui.theme.*
 import com.team.emergencydirection.util.PdfReportExporter
 import kotlinx.coroutines.launch
 
-enum class Screen(val label: String) {
-    HOME("Home"),
-    ALERTS("Alerts"),
-    MAP("Map"),
-    SOS("SOS"),
-    MORE("More"),
-    KIT("Kit"),
-    FIRST_AID("First Aid"),
-    ROLL_CALL("Roll Call"),
-    ADMIN("Admin"),
-    ALERT_DETAIL("Alert Detail")
+enum class Screen(val label: String, val pageIndex: Int) {
+    HOME("Home", 0),
+    ALERTS("Alerts", 1),
+    MAP("Map", 2),
+    SOS("SOS", 3),
+    MORE("More", 4),
+    KIT("Kit", -1),
+    FIRST_AID("First Aid", -1),
+    ROLL_CALL("Roll Call", -1),
+    ADMIN("Admin", -1),
+    ALERT_DETAIL("Alert Detail", -1)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -66,6 +74,7 @@ fun App(
     onGoogleSignIn: (suspend () -> Result<Pair<String, String>>)? = null
 ) {
     val coroutineScope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
     val authRepository: AuthRepository = remember { FirebaseAuthRepository() }
     val schoolRepository: SchoolRepository = remember { FirebaseSchoolRepository() }
     val emergencyRepository: EmergencyRepository = remember { FirebaseEmergencyRepository() }
@@ -83,20 +92,45 @@ fun App(
     )
     val rollCallStudents by rollCallRepository.getStudentRollCallList("school-springfield-01", "class-10a").collectAsState(initial = emptyList())
 
-    // ONE SINGLE SOURCE OF TRUTH RESOLUTION
     val activeEvacuationState = remember(activeAlerts, evacuationPlans, assemblyPoints, safeRoutes, blockedPaths) {
         EvacuationStateResolver.resolve(activeAlerts, evacuationPlans, assemblyPoints, safeRoutes, blockedPaths)
     }
 
     var isSplashActive by remember { mutableStateOf(!isEmergencyLaunch) }
     var isFirstLoginOnboarding by remember { mutableStateOf(false) }
+
+    val pagerState = rememberPagerState(
+        initialPage = when (initialTargetScreen) {
+            "MAP" -> 2
+            "ALERTS" -> 1
+            else -> 0
+        },
+        pageCount = { 5 }
+    )
+
     var currentScreen by remember {
         mutableStateOf(
-            if (initialTargetScreen == "MAP") Screen.MAP
-            else if (initialTargetScreen == "ALERTS") Screen.ALERTS
-            else Screen.HOME
+            when (initialTargetScreen) {
+                "MAP" -> Screen.MAP
+                "ALERTS" -> Screen.ALERTS
+                else -> Screen.HOME
+            }
         )
     }
+
+    // Sync pager page with current screen when swiped
+    LaunchedEffect(pagerState.currentPage) {
+        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        currentScreen = when (pagerState.currentPage) {
+            0 -> Screen.HOME
+            1 -> Screen.ALERTS
+            2 -> Screen.MAP
+            3 -> Screen.SOS
+            4 -> Screen.MORE
+            else -> Screen.HOME
+        }
+    }
+
     var selectedAlertForDetail by remember { mutableStateOf<DisasterAlert?>(null) }
     var activeDrillReport by remember { mutableStateOf<DrillReport?>(null) }
     var unauthenticatedFirstAidActive by remember { mutableStateOf(false) }
@@ -203,16 +237,19 @@ fun App(
                 onBack = { unauthenticatedFirstAidActive = false }
             )
         } else if (isFirstLoginOnboarding) {
-            PermissionOnboardingScreen(onContinue = { _, _ -> isFirstLoginOnboarding = false })
+            PermissionOnboardingScreen(onContinue = { locationGranted: Boolean, notificationsGranted: Boolean ->
+                isFirstLoginOnboarding = false
+            })
         } else if (activeDrillReport != null) {
             DrillReportScreen(
                 report = activeDrillReport!!,
-                onExportPdf = { report -> PdfReportExporter.generateReportText(report) },
+                onExportPdf = { report: DrillReport -> PdfReportExporter.generateReportText(report) },
                 onDismiss = { activeDrillReport = null }
             )
         } else {
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
+                contentWindowInsets = WindowInsets(0, 0, 0, 0),
                 topBar = {
                     Surface(
                         color = MaterialTheme.colorScheme.surface,
@@ -291,8 +328,26 @@ fun App(
                 bottomBar = {
                     FloatingBottomNavBar(
                         currentScreen = currentScreen,
-                        onScreenSelected = { currentScreen = it },
-                        modifier = Modifier.navigationBarsPadding()
+                        onScreenSelected = { screen ->
+                            if (screen.pageIndex >= 0) {
+                                currentScreen = screen
+                                coroutineScope.launch {
+                                    pagerState.animateScrollToPage(screen.pageIndex)
+                                }
+                            }
+                        },
+                        onSwipeHorizontal = { dragAmount ->
+                            val targetPage = if (dragAmount > 20f) {
+                                (pagerState.currentPage - 1).coerceAtLeast(0)
+                            } else if (dragAmount < -20f) {
+                                (pagerState.currentPage + 1).coerceAtMost(4)
+                            } else {
+                                pagerState.currentPage
+                            }
+                            if (targetPage != pagerState.currentPage) {
+                                coroutineScope.launch { pagerState.animateScrollToPage(targetPage) }
+                            }
+                        }
                     )
                 }
             ) { innerPadding ->
@@ -302,134 +357,161 @@ fun App(
                         .padding(innerPadding)
                         .background(MaterialTheme.colorScheme.background)
                 ) {
-                    when (currentScreen) {
-                        Screen.HOME -> HomeScreen(
-                            user = user,
-                            activeAlerts = activeAlerts,
-                            evacuationPlans = evacuationPlans,
-                            assemblyPoints = assemblyPoints,
-                            safeRoutes = safeRoutes,
-                            blockedPaths = blockedPaths,
-                            onStartEvacuation = { currentScreen = Screen.MAP },
-                            onNavigateToKit = { currentScreen = Screen.KIT },
-                            onNavigateToFirstAid = { currentScreen = Screen.FIRST_AID }
-                        )
-                        Screen.ALERTS -> AlertsScreen(
-                            alerts = activeAlerts,
-                            onSelectAlert = { alert ->
-                                selectedAlertForDetail = alert
-                                currentScreen = Screen.ALERT_DETAIL
+                    val isSubScreen = currentScreen == Screen.KIT ||
+                            currentScreen == Screen.FIRST_AID ||
+                            currentScreen == Screen.ROLL_CALL ||
+                            currentScreen == Screen.ADMIN ||
+                            currentScreen == Screen.ALERT_DETAIL
+
+                    if (isSubScreen) {
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            when (currentScreen) {
+                                Screen.ALERT_DETAIL -> selectedAlertForDetail?.let { alert ->
+                                    AlertDetailScreen(
+                                        alert = alert,
+                                        onNavigateToRoute = {
+                                            currentScreen = Screen.MAP
+                                            coroutineScope.launch { pagerState.animateScrollToPage(2) }
+                                        },
+                                        onBack = { currentScreen = Screen.ALERTS }
+                                    )
+                                }
+                                Screen.KIT -> EmergencyKitScreen(onBack = { currentScreen = Screen.MORE })
+                                Screen.FIRST_AID -> FirstAidScreen(onCallEmergency112 = { }, onBack = { currentScreen = Screen.MORE })
+                                Screen.ROLL_CALL -> RollCallScreen(
+                                    summary = rollCallSummary,
+                                    students = rollCallStudents,
+                                    isDrillActive = true,
+                                    onUpdateStatus = { studentUid: String, status: StudentSafetyStatus ->
+                                        coroutineScope.launch {
+                                            rollCallRepository.updateStudentSafetyStatus("school-springfield-01", "class-10a", studentUid, status)
+                                        }
+                                    },
+                                    onBroadcastCheckIn = {
+                                        coroutineScope.launch {
+                                            rollCallRepository.broadcastCheckInRequest("school-springfield-01", "class-10a")
+                                        }
+                                    },
+                                    onCompleteDrill = { durationSecs: Long ->
+                                        activeDrillReport = DrillReport(
+                                            reportId = "rep-101",
+                                            drillId = "drill-101",
+                                            title = "Flash Flood Evacuation Drill Alpha",
+                                            disasterType = DisasterType.FLOOD,
+                                            schoolId = "school-springfield-01",
+                                            classId = "Grade 10-A",
+                                            durationSeconds = durationSecs,
+                                            safeCount = rollCallSummary.safeCount,
+                                            missingCount = rollCallSummary.missingCount,
+                                            injuredCount = rollCallSummary.injuredCount,
+                                            totalStudents = rollCallSummary.totalStudents,
+                                            timestamp = "Today at 11:45 AM",
+                                            corsVerifiedRoutesUsed = listOf("Main Building East Exit to Area A"),
+                                            summaryText = "Evacuation completed with CORS Verified Route 101."
+                                        )
+                                    }
+                                )
+                                Screen.ADMIN -> AdminPanelScreen(
+                                    assemblyPoints = assemblyPoints,
+                                    safeRoutes = safeRoutes,
+                                    blockedPaths = blockedPaths,
+                                    evacuationPlans = evacuationPlans,
+                                    onAddAssemblyPoint = { point: AssemblyPoint ->
+                                        coroutineScope.launch {
+                                            schoolRepository.addAssemblyPoint("school-springfield-01", point)
+                                        }
+                                    },
+                                    onAddSafeRoute = { route: SafeRoute ->
+                                        coroutineScope.launch {
+                                            schoolRepository.addSafeRoute("school-springfield-01", route)
+                                        }
+                                    },
+                                    onMarkBlockedPath = { path: BlockedPath ->
+                                        coroutineScope.launch {
+                                            schoolRepository.markBlockedPath("school-springfield-01", path)
+                                        }
+                                    },
+                                    onSavePlan = { plan: EvacuationPlan ->
+                                        coroutineScope.launch {
+                                            schoolRepository.saveEvacuationPlan("school-springfield-01", plan)
+                                        }
+                                    },
+                                    onTogglePlanActive = { planId: String, isActive: Boolean ->
+                                        coroutineScope.launch {
+                                            schoolRepository.setPlanActive("school-springfield-01", planId, isActive)
+                                        }
+                                    }
+                                )
+                                else -> {}
                             }
-                        )
-                        Screen.ALERT_DETAIL -> selectedAlertForDetail?.let { alert ->
-                            AlertDetailScreen(
-                                alert = alert,
-                                onNavigateToRoute = { currentScreen = Screen.MAP },
-                                onBack = { currentScreen = Screen.ALERTS }
-                            )
                         }
-                        Screen.MAP -> CampusMapScreen(
-                            activeAlerts = activeAlerts,
-                            evacuationPlans = evacuationPlans,
-                            assemblyPoints = assemblyPoints,
-                            safeRoutes = safeRoutes,
-                            blockedPaths = blockedPaths,
-                            onMarkSafe = {
-                                coroutineScope.launch {
-                                    rollCallRepository.updateStudentSafetyStatus("school-springfield-01", "class-10a", user.uid, StudentSafetyStatus.SAFE)
-                                }
-                            },
-                            onTriggerSos = {
-                                coroutineScope.launch {
-                                    emergencyRepository.triggerSosAlert("school-springfield-01", user.uid, user.name, DisasterType.FLOOD, assemblyPoints.first().location)
-                                }
-                            },
-                            onTogglePathBlocked = { _, _ -> }
-                        )
-                        Screen.SOS -> SosScreen(
-                            onTriggerSos = { reason ->
-                                coroutineScope.launch {
-                                    emergencyRepository.triggerSosAlert("school-springfield-01", user.uid, user.name, reason, assemblyPoints.first().location)
-                                }
-                            },
-                            onCallEmergency112 = { },
-                            onCancel = { currentScreen = Screen.HOME }
-                        )
-                        Screen.MORE -> {
-                            MoreScreen(
-                                user = user,
-                                onNavigateTo = { currentScreen = it },
-                                onSignOutClick = {
-                                    coroutineScope.launch { authRepository.signOut() }
-                                }
-                            )
-                        }
-                        Screen.KIT -> EmergencyKitScreen(onBack = { currentScreen = Screen.MORE })
-                        Screen.FIRST_AID -> FirstAidScreen(onCallEmergency112 = { }, onBack = { currentScreen = Screen.MORE })
-                        Screen.ROLL_CALL -> RollCallScreen(
-                            summary = rollCallSummary,
-                            students = rollCallStudents,
-                            isDrillActive = true,
-                            onUpdateStatus = { studentUid, status ->
-                                coroutineScope.launch {
-                                    rollCallRepository.updateStudentSafetyStatus("school-springfield-01", "class-10a", studentUid, status)
-                                }
-                            },
-                            onBroadcastCheckIn = {
-                                coroutineScope.launch {
-                                    rollCallRepository.broadcastCheckInRequest("school-springfield-01", "class-10a")
-                                }
-                            },
-                            onCompleteDrill = { durationSecs ->
-                                activeDrillReport = DrillReport(
-                                    reportId = "rep-101",
-                                    drillId = "drill-101",
-                                    title = "Flash Flood Evacuation Drill Alpha",
-                                    disasterType = DisasterType.FLOOD,
-                                    schoolId = "school-springfield-01",
-                                    classId = "Grade 10-A",
-                                    durationSeconds = durationSecs,
-                                    safeCount = rollCallSummary.safeCount,
-                                    missingCount = rollCallSummary.missingCount,
-                                    injuredCount = rollCallSummary.injuredCount,
-                                    totalStudents = rollCallSummary.totalStudents,
-                                    timestamp = "Today at 11:45 AM",
-                                    corsVerifiedRoutesUsed = listOf("Main Building East Exit to Area A"),
-                                    summaryText = "Evacuation completed with CORS Verified Route 101."
+                    } else {
+                        HorizontalPager(
+                            state = pagerState,
+                            userScrollEnabled = pagerState.currentPage != 2,
+                            modifier = Modifier.fillMaxSize()
+                        ) { page ->
+                            when (page) {
+                                0 -> HomeScreen(
+                                    user = user,
+                                    activeAlerts = activeAlerts,
+                                    evacuationPlans = evacuationPlans,
+                                    assemblyPoints = assemblyPoints,
+                                    safeRoutes = safeRoutes,
+                                    blockedPaths = blockedPaths,
+                                    onStartEvacuation = {
+                                        currentScreen = Screen.MAP
+                                        coroutineScope.launch { pagerState.animateScrollToPage(2) }
+                                    },
+                                    onNavigateToKit = { currentScreen = Screen.KIT },
+                                    onNavigateToFirstAid = { currentScreen = Screen.FIRST_AID }
+                                )
+                                1 -> AlertsScreen(
+                                    alerts = activeAlerts,
+                                    onSelectAlert = { alert: DisasterAlert ->
+                                        selectedAlertForDetail = alert
+                                        currentScreen = Screen.ALERT_DETAIL
+                                    }
+                                )
+                                2 -> CampusMapScreen(
+                                    activeAlerts = activeAlerts,
+                                    evacuationPlans = evacuationPlans,
+                                    assemblyPoints = assemblyPoints,
+                                    safeRoutes = safeRoutes,
+                                    blockedPaths = blockedPaths,
+                                    onMarkSafe = {
+                                        coroutineScope.launch {
+                                            rollCallRepository.updateStudentSafetyStatus("school-springfield-01", "class-10a", user.uid, StudentSafetyStatus.SAFE)
+                                        }
+                                    },
+                                    onTriggerSos = {
+                                        coroutineScope.launch {
+                                            emergencyRepository.triggerSosAlert("school-springfield-01", user.uid, user.name, DisasterType.FLOOD, assemblyPoints.first().location)
+                                        }
+                                    },
+                                    onTogglePathBlocked = { _, _ -> }
+                                )
+                                3 -> SosScreen(
+                                    onTriggerSos = { reason: DisasterType ->
+                                        coroutineScope.launch {
+                                            emergencyRepository.triggerSosAlert("school-springfield-01", user.uid, user.name, reason, assemblyPoints.first().location)
+                                        }
+                                    },
+                                    onCallEmergency112 = { },
+                                    onCancel = {
+                                        currentScreen = Screen.HOME
+                                        coroutineScope.launch { pagerState.animateScrollToPage(0) }
+                                    }
+                                )
+                                4 -> MoreScreen(
+                                    user = user,
+                                    onNavigateTo = { currentScreen = it },
+                                    onSignOutClick = {
+                                        coroutineScope.launch { authRepository.signOut() }
+                                    }
                                 )
                             }
-                        )
-                        Screen.ADMIN -> AdminPanelScreen(
-                            assemblyPoints = assemblyPoints,
-                            safeRoutes = safeRoutes,
-                            blockedPaths = blockedPaths,
-                            evacuationPlans = evacuationPlans,
-                            onAddAssemblyPoint = { point ->
-                                coroutineScope.launch {
-                                    schoolRepository.addAssemblyPoint("school-springfield-01", point)
-                                }
-                            },
-                            onAddSafeRoute = { route ->
-                                coroutineScope.launch {
-                                    schoolRepository.addSafeRoute("school-springfield-01", route)
-                                }
-                            },
-                            onMarkBlockedPath = { path ->
-                                coroutineScope.launch {
-                                    schoolRepository.markBlockedPath("school-springfield-01", path)
-                                }
-                            },
-                            onSavePlan = { plan ->
-                                coroutineScope.launch {
-                                    schoolRepository.saveEvacuationPlan("school-springfield-01", plan)
-                                }
-                            },
-                            onTogglePlanActive = { planId, isActive ->
-                                coroutineScope.launch {
-                                    schoolRepository.setPlanActive("school-springfield-01", planId, isActive)
-                                }
-                            }
-                        )
+                        }
                     }
                 }
             }

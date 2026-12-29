@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -17,19 +18,19 @@ import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.team.emergencydirection.ui.Screen
+import com.team.emergencydirection.ui.preview.ComponentPreviews
 import com.team.emergencydirection.ui.theme.AppThemeMode
 import com.team.emergencydirection.ui.theme.MaterialExpressiveTheme
 
@@ -37,14 +38,14 @@ import com.team.emergencydirection.ui.theme.MaterialExpressiveTheme
  * Material 3 Expressive Floating Capsule Bottom Navigation Bar.
  * Features:
  * - Floating capsule container with 32.dp rounded corners and elevation.
- * - Material You theme-aware surfaceContainerHigh background & subtle outline.
+ * - Horizontal swipe gesture detector allowing swipe-to-switch tabs across any screen (including Maps).
  * - Distinct Safety-Red (#E53935) high-contrast SOS tab highlight.
- * - Smooth spring animated pill container for active tabs.
  */
 @Composable
 fun FloatingBottomNavBar(
     currentScreen: Screen,
     onScreenSelected: (Screen) -> Unit,
+    onSwipeHorizontal: (Float) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val navItems = listOf(
@@ -58,12 +59,18 @@ fun FloatingBottomNavBar(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .navigationBarsPadding()
             .shadow(
                 elevation = 12.dp,
                 shape = RoundedCornerShape(32.dp),
                 spotColor = Color.Black.copy(alpha = 0.25f)
-            ),
+            )
+            .pointerInput(Unit) {
+                detectHorizontalDragGestures { _, dragAmount ->
+                    onSwipeHorizontal(dragAmount)
+                }
+            },
         shape = RoundedCornerShape(32.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         border = androidx.compose.foundation.BorderStroke(
@@ -181,7 +188,7 @@ private fun FloatingNavItemView(
     }
 }
 
-@com.team.emergencydirection.ui.preview.ComponentPreviews
+@ComponentPreviews
 @Composable
 fun PreviewFloatingBottomNavBar() {
     MaterialExpressiveTheme(themeMode = AppThemeMode.LIGHT) {

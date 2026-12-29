@@ -1,6 +1,8 @@
 package com.team.emergencydirection
 
+import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -14,7 +16,7 @@ class MainActivity : ComponentActivity() {
         // Install native splash screen before onCreate
         installSplashScreen()
 
-        // Theme-aware status & navigation bar edge-to-edge styling
+        // Full Android 16 Edge-to-Edge configuration
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.auto(
                 android.graphics.Color.TRANSPARENT,
@@ -26,14 +28,21 @@ class MainActivity : ComponentActivity() {
             )
         )
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes.layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
+
         super.onCreate(savedInstanceState)
 
-        // Process Notification Launch Extras (Emergency Bypass Detection)
         val alertId = intent?.getStringExtra("EXTRA_ALERT_ID")
         val targetScreen = intent?.getStringExtra("EXTRA_TARGET_SCREEN")
         val isEmergencyLaunch = alertId != null || targetScreen == "MAP"
 
-        // Initialize Notification Channels
         EmergencyMessagingService().createNotificationChannels(this)
 
         setContent {
