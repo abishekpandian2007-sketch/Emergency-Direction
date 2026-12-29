@@ -16,8 +16,15 @@ import androidx.compose.ui.unit.sp
 import com.team.emergencydirection.model.RollCallSummary
 import com.team.emergencydirection.model.StudentRollCallItem
 import com.team.emergencydirection.model.StudentSafetyStatus
+import com.team.emergencydirection.ui.components.ButtonGroupItem
+import com.team.emergencydirection.ui.components.ExpressiveButton
+import com.team.emergencydirection.ui.components.ExpressiveButtonGroup
 import kotlinx.coroutines.delay
 
+/**
+ * Expressive Teacher Roll Call Command Screen.
+ * Teacher Flow: Alert Banner -> Class Roster -> Mark Missing/Injured via Expressive Button Groups -> Submit Report.
+ */
 @Composable
 fun RollCallScreen(
     summary: RollCallSummary,
@@ -27,7 +34,8 @@ fun RollCallScreen(
     onBroadcastCheckIn: () -> Unit,
     onCompleteDrill: (durationSeconds: Long) -> Unit
 ) {
-    var timerSeconds by remember { mutableStateOf(165L) } // 2 min 45 sec initial drill timer for demo
+    var timerSeconds by remember { mutableStateOf(165L) }
+    var isSubmitting by remember { mutableStateOf(false) }
 
     LaunchedEffect(isDrillActive) {
         if (isDrillActive) {
@@ -45,13 +53,13 @@ fun RollCallScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0F172A))
+            .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
     ) {
-        // Active Drill Banner
+        // Active Drill / Evacuation Header Banner
         Surface(
-            color = if (isDrillActive) Color(0xFFEF4444) else Color(0xFF1E293B),
-            shape = RoundedCornerShape(12.dp),
+            color = if (isDrillActive) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(16.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 12.dp)
@@ -59,31 +67,32 @@ fun RollCallScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(12.dp),
+                    .padding(14.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
                     Text(
-                        text = if (isDrillActive) "🚨 ACTIVE DISASTER DRILL IN PROGRESS" else "TEACHER ROLL CALL COMMAND",
-                        color = Color.White,
-                        fontSize = 12.sp,
+                        text = if (isDrillActive) "🚨 ACTIVE DISASTER DRILL" else "TEACHER ROLL CALL COMMAND",
+                        color = if (isDrillActive) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.primary,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = if (isDrillActive) "Timed Evacuation in Progress for ${summary.className}" else summary.className,
-                        color = Color.White.copy(alpha = 0.8f),
-                        fontSize = 11.sp
+                        text = summary.className,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
                     )
                 }
 
                 Surface(
-                    color = Color.Black.copy(alpha = 0.3f),
-                    shape = RoundedCornerShape(8.dp)
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    shape = RoundedCornerShape(10.dp)
                 ) {
                     Text(
                         text = "⏱️ $formattedTime",
-                        color = Color.Yellow,
+                        color = MaterialTheme.colorScheme.tertiary,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
@@ -92,126 +101,131 @@ fun RollCallScreen(
             }
         }
 
-        // Summary Metric Cards
+        // Attendance Summary Cards
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF10B981).copy(alpha = 0.2f)),
-                shape = RoundedCornerShape(10.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.weight(1f)
             ) {
                 Column(
                     modifier = Modifier.padding(10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text("SAFE", color = Color(0xFF34D399), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    Text("${summary.safeCount}", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text("SAFE ✅", color = MaterialTheme.colorScheme.onSecondaryContainer, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("${summary.safeCount}", color = MaterialTheme.colorScheme.onSecondaryContainer, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 }
             }
 
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFF59E0B).copy(alpha = 0.2f)),
-                shape = RoundedCornerShape(10.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
+                shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.weight(1f)
             ) {
                 Column(
                     modifier = Modifier.padding(10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text("MISSING", color = Color(0xFFFBBF24), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    Text("${summary.missingCount}", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text("MISSING ⚠️", color = MaterialTheme.colorScheme.onTertiaryContainer, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("${summary.missingCount}", color = MaterialTheme.colorScheme.onTertiaryContainer, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 }
             }
 
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFEF4444).copy(alpha = 0.2f)),
-                shape = RoundedCornerShape(10.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.weight(1f)
             ) {
                 Column(
                     modifier = Modifier.padding(10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text("INJURED", color = Color(0xFFF87171), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    Text("${summary.injuredCount}", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text("INJURED 🚨", color = MaterialTheme.colorScheme.onErrorContainer, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("${summary.injuredCount}", color = MaterialTheme.colorScheme.onErrorContainer, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Student List
-        Text(
-            text = "Class Roster & Evacuation Status (${students.size} Students)",
-            color = Color.White,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
+        // Student Roster Header
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Student Roster (${students.size})",
+                color = MaterialTheme.colorScheme.onBackground,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
+            )
 
+            TextButton(
+                onClick = {
+                    students.forEach { onUpdateStatus(it.studentUid, StudentSafetyStatus.SAFE) }
+                }
+            ) {
+                Text("Mark All Safe ✅", fontSize = 11.sp, color = MaterialTheme.colorScheme.secondary)
+            }
+        }
+
+        // Student Roster with Expressive Segmented Toggles
         LazyColumn(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             items(students) { student ->
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-                    shape = RoundedCornerShape(10.dp)
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    shape = RoundedCornerShape(14.dp)
                 ) {
-                    Row(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                            .padding(12.dp)
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             Text(
                                 text = student.studentName,
-                                color = Color.White,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = "Assigned: ${student.assignedAssemblyPoint}",
-                                color = Color(0xFF94A3B8),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 11.sp
                             )
                         }
 
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            FilterChip(
-                                selected = student.status == StudentSafetyStatus.SAFE,
-                                onClick = { onUpdateStatus(student.studentUid, StudentSafetyStatus.SAFE) },
-                                label = { Text("SAFE", fontSize = 9.sp) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = Color(0xFF10B981),
-                                    selectedLabelColor = Color.White
-                                )
-                            )
+                        Spacer(modifier = Modifier.height(8.dp))
 
-                            FilterChip(
-                                selected = student.status == StudentSafetyStatus.MISSING,
-                                onClick = { onUpdateStatus(student.studentUid, StudentSafetyStatus.MISSING) },
-                                label = { Text("MISSING", fontSize = 9.sp) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = Color(0xFFF59E0B),
-                                    selectedLabelColor = Color.White
-                                )
-                            )
-
-                            FilterChip(
-                                selected = student.status == StudentSafetyStatus.INJURED,
-                                onClick = { onUpdateStatus(student.studentUid, StudentSafetyStatus.INJURED) },
-                                label = { Text("INJURED", fontSize = 9.sp) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = Color(0xFFEF4444),
-                                    selectedLabelColor = Color.White
-                                )
-                            )
-                        }
+                        // Expressive Segmented Status Buttons
+                        ExpressiveButtonGroup(
+                            items = listOf(
+                                ButtonGroupItem(StudentSafetyStatus.SAFE, "SAFE", "✅"),
+                                ButtonGroupItem(StudentSafetyStatus.MISSING, "MISSING", "⚠️"),
+                                ButtonGroupItem(StudentSafetyStatus.INJURED, "INJURED", "🚨")
+                            ),
+                            selectedItem = student.status,
+                            onItemSelected = { newStatus ->
+                                onUpdateStatus(student.studentUid, newStatus)
+                            },
+                            selectedContainerColor = when (student.status) {
+                                StudentSafetyStatus.SAFE -> MaterialTheme.colorScheme.secondary
+                                StudentSafetyStatus.MISSING -> MaterialTheme.colorScheme.tertiary
+                                StudentSafetyStatus.INJURED -> MaterialTheme.colorScheme.error
+                            },
+                            selectedContentColor = Color.White
+                        )
                     }
                 }
             }
@@ -219,27 +233,31 @@ fun RollCallScreen(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Actions
-        Row(
+        // Action Buttons
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             OutlinedButton(
                 onClick = onBroadcastCheckIn,
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(10.dp)
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .defaultMinSize(minHeight = 48.dp)
+                    .fillMaxWidth()
             ) {
-                Text("Broadcast Check-In Request", fontSize = 11.sp, color = Color(0xFF38BDF8))
+                Text("Broadcast Check-In Prompt to Students", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
             }
 
-            Button(
-                onClick = { onCompleteDrill(timerSeconds) },
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
-                shape = RoundedCornerShape(10.dp),
-                modifier = Modifier.weight(1f)
-            ) {
-                Text("Complete Drill & Report", fontSize = 11.sp, color = Color.White, fontWeight = FontWeight.Bold)
-            }
+            ExpressiveButton(
+                text = "Submit Class Roll Call Report",
+                onClick = {
+                    isSubmitting = true
+                    onCompleteDrill(timerSeconds)
+                },
+                isLoading = isSubmitting,
+                containerColor = MaterialTheme.colorScheme.secondary,
+                contentColor = MaterialTheme.colorScheme.onSecondary
+            )
         }
     }
 }

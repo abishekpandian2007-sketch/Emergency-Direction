@@ -9,7 +9,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -21,8 +20,20 @@ import com.team.emergencydirection.model.EvacuationPlan
 import com.team.emergencydirection.model.FixType
 import com.team.emergencydirection.model.PositionSource
 import com.team.emergencydirection.model.SafeRoute
+import com.team.emergencydirection.ui.components.ButtonGroupItem
+import com.team.emergencydirection.ui.components.ExpressiveButton
+import com.team.emergencydirection.ui.components.ExpressiveButtonGroup
 
-@OptIn(ExperimentalMaterial3Api::class)
+enum class AdminTab(val title: String, val icon: String) {
+    SURVEY("CORS Survey", "📡"),
+    BUILDER("Plan Builder", "📋"),
+    PLANS("Active Plans", "🚨")
+}
+
+/**
+ * Expressive Admin Evacuation Command Screen.
+ * Admin Flow: Survey Points -> Mark Routes -> Create Plan -> Activate Plan -> View Reports.
+ */
 @Composable
 fun AdminPanelScreen(
     assemblyPoints: List<AssemblyPoint>,
@@ -35,66 +46,55 @@ fun AdminPanelScreen(
     onSavePlan: (EvacuationPlan) -> Unit,
     onTogglePlanActive: (planId: String, isActive: Boolean) -> Unit
 ) {
-    var selectedTab by remember { mutableStateOf(0) } // 0: CORS Survey Tool, 1: Plan Builder, 2: Active Plans
+    var selectedTab by remember { mutableStateOf(AdminTab.SURVEY) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0F172A))
+            .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
     ) {
-        // Top Header
+        // Command Header
         Text(
             text = "ADMIN EVACUATION COMMAND",
-            color = Color(0xFFEF4444),
+            color = MaterialTheme.colorScheme.error,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold
         )
         Text(
             text = "CORS Surveying & Disaster Plan Management",
-            color = Color.White,
+            color = MaterialTheme.colorScheme.onBackground,
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(bottom = 12.dp)
         )
 
-        // Section Tabs
-        PrimaryTabRow(
-            selectedTabIndex = selectedTab,
-            containerColor = Color(0xFF1E293B),
-            contentColor = Color.White
-        ) {
-            Tab(
-                selected = selectedTab == 0,
-                onClick = { selectedTab = 0 },
-                text = { Text("RTK/CORS Survey", fontSize = 11.sp) }
-            )
-            Tab(
-                selected = selectedTab == 1,
-                onClick = { selectedTab = 1 },
-                text = { Text("Plan Builder", fontSize = 11.sp) }
-            )
-            Tab(
-                selected = selectedTab == 2,
-                onClick = { selectedTab = 2 },
-                text = { Text("Active Plans (${evacuationPlans.size})", fontSize = 11.sp) }
-            )
-        }
+        // Expressive Segmented View Selector
+        ExpressiveButtonGroup(
+            items = listOf(
+                ButtonGroupItem(AdminTab.SURVEY, "RTK Survey", "📡"),
+                ButtonGroupItem(AdminTab.BUILDER, "Plan Builder", "📋"),
+                ButtonGroupItem(AdminTab.PLANS, "Plans (${evacuationPlans.size})", "🚨")
+            ),
+            selectedItem = selectedTab,
+            onItemSelected = { selectedTab = it },
+            selectedContainerColor = MaterialTheme.colorScheme.primary,
+            selectedContentColor = MaterialTheme.colorScheme.onPrimary
+        )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
         when (selectedTab) {
-            0 -> CorsSurveyToolView(
-                onAddAssemblyPoint = onAddAssemblyPoint,
-                onAddSafeRoute = onAddSafeRoute
+            AdminTab.SURVEY -> CorsSurveyToolView(
+                onAddAssemblyPoint = onAddAssemblyPoint
             )
-            1 -> EvacuationPlanBuilderView(
+            AdminTab.BUILDER -> EvacuationPlanBuilderView(
                 assemblyPoints = assemblyPoints,
                 safeRoutes = safeRoutes,
                 blockedPaths = blockedPaths,
                 onSavePlan = onSavePlan
             )
-            2 -> ActivePlansListView(
+            AdminTab.PLANS -> ActivePlansListView(
                 evacuationPlans = evacuationPlans,
                 onTogglePlanActive = onTogglePlanActive
             )
@@ -104,13 +104,13 @@ fun AdminPanelScreen(
 
 @Composable
 fun CorsSurveyToolView(
-    onAddAssemblyPoint: (AssemblyPoint) -> Unit,
-    onAddSafeRoute: (SafeRoute) -> Unit
+    onAddAssemblyPoint: (AssemblyPoint) -> Unit
 ) {
     var pointName by remember { mutableStateOf("") }
     var selectedSource by remember { mutableStateOf(PositionSource.RTK_RECEIVER) }
     var selectedFixType by remember { mutableStateOf(FixType.RTK_FIXED) }
     var accuracyMeters by remember { mutableStateOf("0.03") }
+    var isSaving by remember { mutableStateOf(false) }
 
     val currentCoord = remember(selectedSource, selectedFixType, accuracyMeters) {
         CorsCoordinate(
@@ -130,104 +130,84 @@ fun CorsSurveyToolView(
     ) {
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-                shape = RoundedCornerShape(12.dp)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(16.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         text = "📡 RTK Hardware / Input Source",
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        FilterChip(
-                            selected = selectedSource == PositionSource.RTK_RECEIVER,
-                            onClick = {
-                                selectedSource = PositionSource.RTK_RECEIVER
+                    ExpressiveButtonGroup(
+                        items = listOf(
+                            ButtonGroupItem(PositionSource.RTK_RECEIVER, "External RTK", "📡"),
+                            ButtonGroupItem(PositionSource.PHONE_GPS, "Phone GPS", "📱"),
+                            ButtonGroupItem(PositionSource.SIMULATED, "Simulated", "🎮")
+                        ),
+                        selectedItem = selectedSource,
+                        onItemSelected = {
+                            selectedSource = it
+                            if (it == PositionSource.RTK_RECEIVER) {
                                 selectedFixType = FixType.RTK_FIXED
                                 accuracyMeters = "0.03"
-                            },
-                            label = { Text("External RTK Receiver", fontSize = 11.sp) }
-                        )
-                        FilterChip(
-                            selected = selectedSource == PositionSource.PHONE_GPS,
-                            onClick = {
-                                selectedSource = PositionSource.PHONE_GPS
+                            } else if (it == PositionSource.PHONE_GPS) {
                                 selectedFixType = FixType.SINGLE
                                 accuracyMeters = "8.50"
-                            },
-                            label = { Text("Phone Location", fontSize = 11.sp) }
-                        )
-                        FilterChip(
-                            selected = selectedSource == PositionSource.SIMULATED,
-                            onClick = {
-                                selectedSource = PositionSource.SIMULATED
-                                selectedFixType = FixType.MANUAL
-                                accuracyMeters = "0.05"
-                            },
-                            label = { Text("Simulated Demo", fontSize = 11.sp) }
-                        )
-                    }
+                            }
+                        }
+                    )
 
                     if (selectedSource == PositionSource.RTK_RECEIVER) {
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
                         Text(
-                            text = "RTK Fix Solution Quality:",
-                            color = Color(0xFF94A3B8),
+                            text = "RTK Solution Quality Fix:",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 12.sp
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            FilterChip(
-                                selected = selectedFixType == FixType.RTK_FIXED,
-                                onClick = {
-                                    selectedFixType = FixType.RTK_FIXED
-                                    accuracyMeters = "0.03"
-                                },
-                                label = { Text("RTK FIXED (0.03m)", fontSize = 11.sp) }
-                            )
-                            FilterChip(
-                                selected = selectedFixType == FixType.RTK_FLOAT,
-                                onClick = {
-                                    selectedFixType = FixType.RTK_FLOAT
-                                    accuracyMeters = "0.45"
-                                },
-                                label = { Text("RTK FLOAT (0.45m)", fontSize = 11.sp) }
-                            )
-                        }
+                        Spacer(modifier = Modifier.height(4.dp))
+                        ExpressiveButtonGroup(
+                            items = listOf(
+                                ButtonGroupItem(FixType.RTK_FIXED, "RTK FIXED (0.03m)", "✅"),
+                                ButtonGroupItem(FixType.RTK_FLOAT, "RTK FLOAT (0.45m)", "⚠️")
+                            ),
+                            selectedItem = selectedFixType,
+                            onItemSelected = {
+                                selectedFixType = it
+                                accuracyMeters = if (it == FixType.RTK_FIXED) "0.03" else "0.45"
+                            }
+                        )
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    // Live Quality Check Badge
+                    // Live CORS Quality Check Badge
                     Surface(
                         color = when {
-                            currentCoord.source == PositionSource.SIMULATED -> Color(0xFF334155)
-                            currentCoord.isCorsVerified -> Color(0xFF10B981).copy(alpha = 0.2f)
-                            else -> Color(0xFFF59E0B).copy(alpha = 0.2f)
+                            currentCoord.source == PositionSource.SIMULATED -> MaterialTheme.colorScheme.surfaceVariant
+                            currentCoord.isCorsVerified -> MaterialTheme.colorScheme.secondaryContainer
+                            else -> MaterialTheme.colorScheme.tertiaryContainer
                         },
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             Text(
                                 text = "SURVEY QUALITY VERIFICATION:",
-                                color = Color(0xFF94A3B8),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = currentCoord.qualityLabel,
                                 color = when {
-                                    currentCoord.source == PositionSource.SIMULATED -> Color(0xFFCBD5E1)
-                                    currentCoord.isCorsVerified -> Color(0xFF34D399)
-                                    else -> Color(0xFFFBBF24)
+                                    currentCoord.source == PositionSource.SIMULATED -> MaterialTheme.colorScheme.onSurface
+                                    currentCoord.isCorsVerified -> MaterialTheme.colorScheme.onSecondaryContainer
+                                    else -> MaterialTheme.colorScheme.onTertiaryContainer
                                 },
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold
@@ -235,7 +215,7 @@ fun CorsSurveyToolView(
                             if (!currentCoord.isCorsVerified && currentCoord.source != PositionSource.SIMULATED) {
                                 Text(
                                     text = "⚠️ Quality Rule: Only real RTK Fixed solutions are saved as CORS Verified.",
-                                    color = Color(0xFFF87171),
+                                    color = MaterialTheme.colorScheme.error,
                                     fontSize = 11.sp,
                                     modifier = Modifier.padding(top = 4.dp)
                                 )
@@ -248,13 +228,13 @@ fun CorsSurveyToolView(
 
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-                shape = RoundedCornerShape(12.dp)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(16.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         text = "Mark Assembly Point or Safe Route",
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -267,19 +247,22 @@ fun CorsSurveyToolView(
                         label = { Text("Assembly Point / Route Name") },
                         placeholder = { Text("e.g. East Ground Area C") },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            focusedContainerColor = Color(0xFF0F172A),
-                            unfocusedContainerColor = Color(0xFF0F172A)
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            focusedContainerColor = MaterialTheme.colorScheme.background,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.background
                         ),
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    Button(
+                    ExpressiveButton(
+                        text = "Record CORS Verified Point",
                         onClick = {
                             if (pointName.isNotBlank()) {
+                                isSaving = true
                                 onAddAssemblyPoint(
                                     AssemblyPoint(
                                         pointId = "point-${pointName.hashCode()}",
@@ -293,13 +276,13 @@ fun CorsSurveyToolView(
                                     )
                                 )
                                 pointName = ""
+                                isSaving = false
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Record CORS Assembly Point", color = Color.White, fontWeight = FontWeight.Bold)
-                    }
+                        isLoading = isSaving,
+                        containerColor = MaterialTheme.colorScheme.secondary,
+                        contentColor = MaterialTheme.colorScheme.onSecondary
+                    )
                 }
             }
         }
@@ -317,6 +300,7 @@ fun EvacuationPlanBuilderView(
     var selectedDisaster by remember { mutableStateOf(DisasterType.FLOOD) }
     var selectedPoint by remember { mutableStateOf(assemblyPoints.firstOrNull()?.pointId ?: "") }
     var selectedRoute by remember { mutableStateOf(safeRoutes.firstOrNull()?.routeId ?: "") }
+    var isSaving by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -324,13 +308,13 @@ fun EvacuationPlanBuilderView(
     ) {
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-                shape = RoundedCornerShape(12.dp)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(16.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         text = "Create Disaster Evacuation Plan",
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -343,35 +327,35 @@ fun EvacuationPlanBuilderView(
                         label = { Text("Plan Title") },
                         placeholder = { Text("e.g. Monsoon Flood Evacuation Plan") },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            focusedContainerColor = Color(0xFF0F172A),
-                            unfocusedContainerColor = Color(0xFF0F172A)
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            focusedContainerColor = MaterialTheme.colorScheme.background,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.background
                         ),
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    Text("Target Natural Disaster Type:", color = Color(0xFF94A3B8), fontSize = 12.sp)
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        DisasterType.entries.forEach { type ->
-                            FilterChip(
-                                selected = selectedDisaster == type,
-                                onClick = { selectedDisaster = type },
-                                label = { Text(type.label.substringBefore(" "), fontSize = 10.sp) }
-                            )
-                        }
-                    }
+                    Text("Target Natural Disaster Type:", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                    Spacer(modifier = Modifier.height(4.dp))
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    ExpressiveButtonGroup(
+                        items = DisasterType.entries.map { type ->
+                            ButtonGroupItem(type, type.label.substringBefore(" "), "🚨")
+                        },
+                        selectedItem = selectedDisaster,
+                        onItemSelected = { selectedDisaster = it }
+                    )
 
-                    Button(
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    ExpressiveButton(
+                        text = "Save & Register Evacuation Plan",
                         onClick = {
                             if (planTitle.isNotBlank()) {
+                                isSaving = true
                                 onSavePlan(
                                     EvacuationPlan(
                                         planId = "plan-${planTitle.hashCode()}",
@@ -386,13 +370,13 @@ fun EvacuationPlanBuilderView(
                                     )
                                 )
                                 planTitle = ""
+                                isSaving = false
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Save & Register Evacuation Plan", color = Color.White, fontWeight = FontWeight.Bold)
-                    }
+                        isLoading = isSaving,
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
                 }
             }
         }
@@ -410,8 +394,8 @@ fun ActivePlansListView(
     ) {
         items(evacuationPlans) { plan ->
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-                shape = RoundedCornerShape(12.dp)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(14.dp)
             ) {
                 Row(
                     modifier = Modifier
@@ -422,12 +406,12 @@ fun ActivePlansListView(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Surface(
-                            color = Color(0xFFEF4444).copy(alpha = 0.2f),
+                            color = MaterialTheme.colorScheme.errorContainer,
                             shape = RoundedCornerShape(6.dp)
                         ) {
                             Text(
                                 text = plan.disasterType.label,
-                                color = Color(0xFFF87171),
+                                color = MaterialTheme.colorScheme.onErrorContainer,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -435,14 +419,14 @@ fun ActivePlansListView(
                         }
                         Text(
                             text = plan.title,
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(top = 4.dp)
                         )
                         Text(
                             text = "Status: ${if (plan.isActive) "ACTIVE" else "Inactive"}",
-                            color = if (plan.isActive) Color(0xFF10B981) else Color(0xFF94A3B8),
+                            color = if (plan.isActive) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 11.sp
                         )
                     }
