@@ -36,6 +36,7 @@ dependencies {
     implementation(libs.maplibreAndroid)
     implementation(libs.play.services.location)
     implementation(libs.androidx.material.icons.extended)
+    implementation(libs.androidx.work.runtime.ktx)
 
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
@@ -72,7 +73,8 @@ android {
     }
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

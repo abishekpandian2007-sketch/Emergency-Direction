@@ -8,6 +8,7 @@ local.properties
 captures
 .externalNativeBuild
 .cxx
+.artifacts/
 
 # PDF Reference Docs
 *.pdf
@@ -26,6 +27,7 @@ node_modules/
 
 # IDE files
 .idea/
+.android-studio/
 .DS_Store
 *.swp
 *~
