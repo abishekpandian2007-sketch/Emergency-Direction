@@ -27,22 +27,36 @@ service cloud.firestore {
       return isAuthenticated() && getUserData().schoolId == schoolId;
     }
 
-    function isClassTeacher(classId) {
-      return isTeacher() && getUserData().classId == classId;
-    }
-
     // 1. User Profiles Collection (/users/{userId})
     match /users/{userId} {
-      // Students read only their own record; Teachers read their class students; Admins read all in school
       allow read: if isUserSelf(userId) ||
                      (isTeacher() && resource.data.classId == getUserData().classId) ||
                      isAdmin();
 
-      // ONLY Admins can write user records or assign roles. Users CANNOT assign or change their own role.
-      allow create, update, delete: if isAdmin();
+      allow create, update: if isUserSelf(userId) || isAdmin();
+      allow delete: if isAdmin();
+
+      // Personal ICE Emergency Contacts
+      match /emergencyContacts/{contactId} {
+        allow read, write: if isUserSelf(userId);
+      }
     }
 
-    // 2. School Scope (/schools/{schoolId})
+    // 2. SOS Rescue Beacons (/sosAlerts/{userId})
+    match /sosAlerts/{userId} {
+      allow read: if isUserSelf(userId) || isTeacher() || isAdmin();
+      allow create, update: if isUserSelf(userId);
+      allow delete: if isAdmin();
+    }
+
+    // 3. User-Marked Safe Places (/safePlaces/{placeId})
+    match /safePlaces/{placeId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAuthenticated();
+      allow delete: if isAdmin() || (resource != null && resource.data.createdBy == request.auth.uid);
+    }
+
+    // 4. School Scope (/schools/{schoolId})
     match /schools/{schoolId} {
       allow read: if isSchoolMember(schoolId);
       allow write: if isAdmin();
@@ -62,24 +76,23 @@ service cloud.firestore {
       // Blocked Hazard Paths
       match /blockedPaths/{pathId} {
         allow read: if isSchoolMember(schoolId);
-        allow write: if isAdmin();
+        allow write: if isAdmin() || isTeacher();
       }
 
       // Disaster Alerts
       match /alerts/{alertId} {
         allow read: if isSchoolMember(schoolId);
-        allow write: if isAdmin();
+        allow write: if isAdmin() || isTeacher();
       }
 
       // Evacuation Drills
       match /drills/{drillId} {
         allow read: if isSchoolMember(schoolId);
-        allow write: if isAdmin();
+        allow write: if isAdmin() || isTeacher();
       }
 
       // Class Roll Call Records
       match /rollCall/{rollCallId} {
-        // Teachers manage only their assigned class; Admins manage all; Students read only when it matches their class
         allow read: if isAdmin() || isTeacher() || isSchoolMember(schoolId);
         allow write: if isAdmin() || (isTeacher() && resource.data.classId == getUserData().classId);
       }

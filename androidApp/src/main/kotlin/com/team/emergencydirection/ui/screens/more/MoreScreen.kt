@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.team.emergencydirection.model.User
 import com.team.emergencydirection.model.UserRole
+import com.team.emergencydirection.simulation.EmergencySimulatorBottomSheet
 import com.team.emergencydirection.ui.Screen
 import com.team.emergencydirection.ui.theme.AppThemeMode
 import com.team.emergencydirection.ui.theme.MaterialExpressiveTheme
@@ -31,6 +32,7 @@ fun MoreScreen(
     onSignOutClick: () -> Unit
 ) {
     var showSignOutConfirm by remember { mutableStateOf(false) }
+    var showSimulatorSheet by remember { mutableStateOf(false) }
     var isRtkEnabled by remember { mutableStateOf(true) }
     var isVoiceGuidanceEnabled by remember { mutableStateOf(true) }
 
@@ -200,6 +202,16 @@ fun MoreScreen(
                         iconBg = MaterialTheme.colorScheme.secondaryContainer,
                         onClick = { onNavigateTo(Screen.KIT) }
                     )
+                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+                    ActionToggleRow(
+                        title = "Drill & Demo Simulator",
+                        subtitle = "Test local emergency alerts & hazards",
+                        icon = Icons.Rounded.Tune,
+                        iconTint = MaterialTheme.colorScheme.tertiary,
+                        iconBg = MaterialTheme.colorScheme.tertiaryContainer,
+                        onClick = { showSimulatorSheet = true }
+                    )
 
                     if (user.role == UserRole.TEACHER || user.role == UserRole.ADMIN) {
                         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -245,6 +257,10 @@ fun MoreScreen(
                 Text("Sign Out of Account", fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
         }
+    }
+
+    if (showSimulatorSheet) {
+        EmergencySimulatorBottomSheet(onDismiss = { showSimulatorSheet = false })
     }
 
     if (showSignOutConfirm) {

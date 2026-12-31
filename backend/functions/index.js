@@ -47,6 +47,7 @@ exports.sendAdminEmergencyAlert = functions.https.onCall(async (data, context) =
     },
     data: {
       alertId: alertRef.id,
+      route_target: "alert_detail",
       disasterType: disasterType,
       severity: severity || "RED",
       schoolId: schoolId

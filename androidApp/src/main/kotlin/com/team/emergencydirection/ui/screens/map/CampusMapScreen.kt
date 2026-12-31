@@ -4,9 +4,6 @@ import android.location.Location
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -23,19 +20,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.google.android.gms.maps.CameraUpdateFactory
-import com.google.android.gms.maps.model.BitmapDescriptorFactory
-import com.google.android.gms.maps.model.CameraPosition
-import com.google.android.gms.maps.model.LatLng
-import com.google.maps.android.compose.*
+import androidx.compose.ui.viewinterop.AndroidView
+import org.maplibre.android.MapLibre
+import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.camera.CameraUpdateFactory
+import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapView
+import org.maplibre.android.maps.Style
 import com.team.emergencydirection.location.EmergencyLocationService
 import com.team.emergencydirection.location.GpsStatus
 import com.team.emergencydirection.location.LiveLocationTracker
@@ -52,11 +50,7 @@ import com.team.emergencydirection.ui.theme.*
 
 /**
  * Android 16 Material 3 Expressive Edge-to-Edge Campus Map Screen.
- * Features:
- * - Real-time exact GPS tracking and smooth True-North Compass rotation.
- * - Live GPS status pill & Turn-by-Turn Navigation banner at top.
- * - Compass Heading-Up auto-follow mode toggle.
- * - Full-bleed Google Maps interactive layout with LatLng markers.
+ * Powered by OpenFreeMap vector tiles via MapLibre Android SDK (100% free, zero API key required).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -74,6 +68,14 @@ fun CampusMapScreen(
     onTogglePathBlocked: (pathId: String, isBlocked: Boolean) -> Unit = { _, _ -> }
 ) {
     val context = LocalContext.current
+
+    // Initialize MapLibre safely
+    remember(context) {
+        try {
+            MapLibre.getInstance(context)
+        } catch (_: Exception) {}
+        true
+    }
 
     // Live Location Engine
     val locationTracker = remember { LiveLocationTracker(context) }
@@ -101,79 +103,45 @@ fun CampusMapScreen(
         EvacuationStateResolver.resolve(activeAlerts, evacuationPlans, assemblyPoints, safeRoutes, blockedPaths)
     }
 
-    val effectiveRoute = activeState.effectiveRoute
     val isPrimaryBlocked = activeState.isPrimaryBlocked
     val selectedDestinationId by remember { mutableStateOf(activeState.effectiveAssemblyPoint?.pointId ?: "point-north-ground") }
     val selectedAssemblyPoint = assemblyPoints.firstOrNull { it.pointId == selectedDestinationId } ?: activeState.effectiveAssemblyPoint
 
     var showLegendSheet by remember { mutableStateOf(false) }
-    var isSatelliteMode by remember { mutableStateOf(false) }
+    var isDarkStyle by remember { mutableStateOf(false) }
     var isCompassAutoFollowMode by remember { mutableStateOf(false) }
     var isSafeMarked by remember { mutableStateOf(false) }
-    var isGoogleMapEnabled by remember { mutableStateOf(true) }
 
-    // Campus Coordinates & Live GPS Position
-    val campusCenter = remember { LatLng(28.6139, 77.2090) }
-    val userPosition = remember(locationState.latitude, locationState.longitude) {
-        LatLng(locationState.latitude, locationState.longitude)
-    }
-    val scienceBlock = remember { LatLng(28.6145, 77.2085) }
-    val mainExitGateA = remember { LatLng(28.6152, 77.2102) }
-    val assemblyZoneAreaA = remember { LatLng(28.6155, 77.2105) }
+    val userLat = locationState.latitude
+    val userLng = locationState.longitude
+    val assemblyLat = 28.6155
+    val assemblyLng = 77.2105
 
-    // Dynamic Live Navigation Calculation
-    val navInfo = remember(locationState.latitude, locationState.longitude, compassState.azimuthDegrees) {
+    val navInfo = remember(userLat, userLng, compassState.azimuthDegrees) {
         EvacuationBearingCalculator.calculate(
-            userLat = locationState.latitude, userLng = locationState.longitude,
-            targetLat = assemblyZoneAreaA.latitude, targetLng = assemblyZoneAreaA.longitude,
+            userLat = userLat, userLng = userLng,
+            targetLat = assemblyLat, targetLng = assemblyLng,
             azimuthDegrees = compassState.azimuthDegrees
         )
     }
 
-    val cameraPositionState = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(userPosition, 17.5f)
-    }
-
-    // Auto-disable follow mode on user gesture
-    LaunchedEffect(cameraPositionState.isMoving) {
-        if (cameraPositionState.cameraMoveStartedReason == CameraMoveStartedReason.GESTURE) {
-            isCompassAutoFollowMode = false
-        }
-    }
+    var mapController by remember { mutableStateOf<MapLibreMap?>(null) }
 
     // Auto-Follow Camera Logic
-    LaunchedEffect(isCompassAutoFollowMode, userPosition, compassState.azimuthDegrees) {
-        if (isCompassAutoFollowMode) {
-            val targetPos = CameraPosition.Builder()
-                .target(userPosition)
-                .zoom(18.5f)
-                .tilt(45f)
-                .bearing(compassState.azimuthDegrees)
-                .build()
-            cameraPositionState.position = targetPos
+    LaunchedEffect(isCompassAutoFollowMode, userLat, userLng, compassState.azimuthDegrees) {
+        mapController?.let { map ->
+            if (isCompassAutoFollowMode) {
+                val cameraPosition = CameraPosition.Builder()
+                    .target(LatLng(userLat, userLng))
+                    .zoom(18.0)
+                    .tilt(45.0)
+                    .bearing(compassState.azimuthDegrees.toDouble())
+                    .build()
+                map.animateCamera(CameraUpdateFactory.newCameraPosition(cameraPosition), 800)
+            }
         }
     }
 
-    val mapProperties by remember(isSatelliteMode, isLocationPermissionGranted) {
-        mutableStateOf(
-            MapProperties(
-                mapType = if (isSatelliteMode) MapType.HYBRID else MapType.NORMAL,
-                isMyLocationEnabled = isLocationPermissionGranted
-            )
-        )
-    }
-
-    val uiSettings by remember {
-        mutableStateOf(
-            MapUiSettings(
-                zoomControlsEnabled = false,
-                compassEnabled = true,
-                myLocationButtonEnabled = false
-            )
-        )
-    }
-
-    // Legend Bottom Sheet
     if (showLegendSheet) {
         ModalBottomSheet(onDismissRequest = { showLegendSheet = false }) {
             Column(
@@ -191,7 +159,7 @@ fun CampusMapScreen(
                         tint = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "CAMPUS MAP LEGEND",
+                        text = "OPENFREEMAP LEGEND",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -211,113 +179,25 @@ fun CampusMapScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // FULL-BLEED GOOGLE MAP OR FALLBACK CANVAS
-        if (isGoogleMapEnabled) {
-            GoogleMap(
-                modifier = Modifier.fillMaxSize(),
-                cameraPositionState = cameraPositionState,
-                properties = mapProperties,
-                uiSettings = uiSettings
-            ) {
-                Marker(
-                    state = MarkerState(position = scienceBlock),
-                    title = "Science Block",
-                    snippet = "Building 3"
-                )
-
-                Marker(
-                    state = MarkerState(position = mainExitGateA),
-                    title = "Main Exit Gate A",
-                    snippet = "Primary Campus Exit"
-                )
-
-                Marker(
-                    state = MarkerState(position = assemblyZoneAreaA),
-                    title = selectedAssemblyPoint?.name ?: "Safe Assembly Zone Area A",
-                    snippet = "CORS Verified Assembly Point",
-                    icon = BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_GREEN)
-                )
-
-                Circle(
-                    center = assemblyZoneAreaA,
-                    radius = 45.0,
-                    fillColor = Color(0x3310B981),
-                    strokeColor = Color(0xFF10B981),
-                    strokeWidth = 4f
-                )
-
-                Polyline(
-                    points = listOf(
-                        userPosition,
-                        LatLng(28.6135, 77.2090),
-                        LatLng(28.6148, 77.2098),
-                        mainExitGateA,
-                        assemblyZoneAreaA
-                    ),
-                    color = if (isPrimaryBlocked) Color(0xFFF59E0B) else Color(0xFF10B981),
-                    width = 12f
-                )
-
-                Marker(
-                    state = MarkerState(position = userPosition),
-                    title = "You Are Here (Live GPS)",
-                    snippet = "Accuracy ±${locationState.accuracyMeters.toInt()}m",
-                    icon = BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE)
-                )
-            }
-        } else {
-            // Interactive Fallback Compose Canvas Map
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color(0xFF0D1326))
-            ) {
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                    val w = size.width
-                    val h = size.height
-
-                    val strokeGrid = 2f
-                    val gridStep = 80f
-                    var x = 0f
-                    while (x < w) {
-                        drawLine(Color.White.copy(alpha = 0.06f), Offset(x, 0f), Offset(x, h), strokeGrid)
-                        x += gridStep
+        // MapLibre Android MapView (100% Free OpenFreeMap Vector Tiles)
+        AndroidView(
+            factory = { ctx ->
+                MapView(ctx).apply {
+                    onCreate(null)
+                    getMapAsync { map ->
+                        mapController = map
+                        val styleUrl = if (isDarkStyle) "https://tiles.openfreemap.org/styles/dark" else "https://tiles.openfreemap.org/styles/liberty"
+                        map.setStyle(Style.Builder().fromUri(styleUrl)) { _ ->
+                            map.cameraPosition = CameraPosition.Builder()
+                                .target(LatLng(userLat, userLng))
+                                .zoom(17.2)
+                                .build()
+                        }
                     }
-                    var y = 0f
-                    while (y < h) {
-                        drawLine(Color.White.copy(alpha = 0.06f), Offset(0f, y), Offset(w, y), strokeGrid)
-                        y += gridStep
-                    }
-
-                    drawRect(Color(0xFF1E293B), topLeft = Offset(w * 0.12f, h * 0.25f), size = androidx.compose.ui.geometry.Size(w * 0.35f, h * 0.25f))
-                    drawRect(Color(0xFF1E293B), topLeft = Offset(w * 0.58f, h * 0.25f), size = androidx.compose.ui.geometry.Size(w * 0.32f, h * 0.2f))
-
-                    val startPt = Offset(w * 0.3f, h * 0.72f)
-                    val midPt = Offset(w * 0.55f, h * 0.72f)
-                    val endPt = Offset(w * 0.82f, h * 0.5f)
-
-                    drawLine(
-                        color = Color(0xFF10B981),
-                        start = startPt,
-                        end = midPt,
-                        strokeWidth = 10f,
-                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(20f, 14f), 0f)
-                    )
-                    drawLine(
-                        color = Color(0xFF10B981),
-                        start = midPt,
-                        end = endPt,
-                        strokeWidth = 10f
-                    )
-
-                    drawCircle(Color(0x3310B981), radius = 60f, center = endPt)
-                    drawCircle(Color(0xFF10B981), radius = 20f, center = endPt)
-
-                    drawCircle(Color(0x443B82F6), radius = 40f, center = startPt)
-                    drawCircle(Color(0xFF3B82F6), radius = 16f, center = startPt)
                 }
-            }
-        }
+            },
+            modifier = Modifier.fillMaxSize()
+        )
 
         // TOP FLOATING TURN-BY-TURN GUIDANCE BANNER WITH LIVE COMPASS & GPS STATUS
         Column(
@@ -433,7 +313,6 @@ fun CampusMapScreen(
                 .padding(end = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // Compass Navigation Mode Toggle
             FloatingIconButton(
                 icon = Icons.Rounded.Explore,
                 contentDescription = "Compass Follow Mode",
@@ -444,27 +323,27 @@ fun CampusMapScreen(
                 }
             )
 
-            // Recenter Button
             FloatingIconButton(
                 icon = Icons.Rounded.MyLocation,
                 contentDescription = "Recenter Map",
                 onClick = {
-                    if (!isCompassAutoFollowMode) {
-                        cameraPositionState.position = CameraPosition.fromLatLngZoom(userPosition, 18f)
-                    }
+                    isCompassAutoFollowMode = false
+                    mapController?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(userLat, userLng), 18.0), 800)
                 }
             )
 
-            // Map Type Toggle (Satellite vs Normal)
             FloatingIconButton(
                 icon = Icons.Rounded.Layers,
-                contentDescription = "Map Type",
-                containerColor = if (isSatelliteMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = if (isSatelliteMode) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                onClick = { isSatelliteMode = !isSatelliteMode }
+                contentDescription = "Map Style",
+                containerColor = if (isDarkStyle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = if (isDarkStyle) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                onClick = {
+                    isDarkStyle = !isDarkStyle
+                    val styleUrl = if (isDarkStyle) "https://tiles.openfreemap.org/styles/dark" else "https://tiles.openfreemap.org/styles/liberty"
+                    mapController?.setStyle(Style.Builder().fromUri(styleUrl))
+                }
             )
 
-            // Map Legend Button
             FloatingIconButton(
                 icon = Icons.Rounded.Info,
                 contentDescription = "Map Legend",

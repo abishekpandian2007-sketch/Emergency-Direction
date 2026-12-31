@@ -31,8 +31,6 @@ dependencies {
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.ui)
 
-    implementation(libs.maps.compose)
-    implementation(libs.play.services.maps)
     implementation(libs.maplibreAndroid)
     implementation(libs.play.services.location)
     implementation(libs.androidx.material.icons.extended)
@@ -49,6 +47,9 @@ dependencies {
     implementation(libs.compose.components.resources)
     implementation(libs.compose.uiToolingPreview)
     debugImplementation(libs.compose.uiTooling)
+
+    add("testImplementation", kotlin("test"))
+    add("androidTestImplementation", kotlin("test"))
 }
 
 android {
