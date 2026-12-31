@@ -1,0 +1,300 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iOS — Home (SwiftUI)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#8AA8FF',
+        'on-primary': '#00184A',
+        'primary-container': '#2757C3',
+        'on-primary-container': '#FFFFFF',
+        'primary-soft': '#1A2B56',
+        'on-primary-soft': '#DBE1FF',
+        'secondary': '#82D7B7',
+        'on-secondary': '#002117',
+        'secondary-container': '#006C52',
+        'on-secondary-container': '#FFFFFF',
+        'secondary-soft': '#092D24',
+        'on-secondary-soft': '#9DF4D2',
+        'tertiary': '#FF8A79',
+        'on-tertiary': '#410000',
+        'tertiary-container': '#B91E14',
+        'on-tertiary-container': '#FFFFFF',
+        'tertiary-soft': '#3E1012',
+        'on-tertiary-soft': '#FFDAD5',
+        'error': '#FFB4AB',
+        'on-error': '#690004',
+        'error-container': '#930009',
+        'on-error-container': '#FFDAD5',
+        'warning': '#FBBF24',
+        'on-warning': '#291800',
+        'warning-container': '#451A03',
+        'on-warning-container': '#FEF3C7',
+        'navy': '#DCE4F7',
+        'on-navy': '#0F131F',
+        'background': '#0F131F',
+        'on-background': '#DFE1F3',
+        'surface': '#0F131F',
+        'surface-container-lowest': '#0A0E19',
+        'surface-container-low': '#181B27',
+        'surface-container': '#1C1F2B',
+        'surface-container-high': '#262A36',
+        'surface-container-highest': '#313441',
+        'on-surface': '#DFE1F3',
+        'on-surface-variant': '#C3C6D5',
+        'outline': '#8D909F',
+        'outline-variant': '#434653',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-surface flex flex-col relative pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- iOS Status Bar -->
+    <div class="px-5 pt-3 pb-1 flex items-center justify-between text-on-surface">
+      <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">9:41</span>
+      <span class="w-24 h-6 rounded-full bg-surface-container-lowest border border-outline-variant" aria-hidden="true"></span>
+      <div class="flex items-center gap-1.5 text-on-surface">
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[17px]" aria-hidden="true">battery_full</span>
+      </div>
+    </div>
+
+    <!-- Dynamic Island Live Activity Banner -->
+    <div class="px-4 pt-2 pb-1">
+      <a href="../ios-safe-route/iOSSafeRoute.html" class="w-full rounded-full bg-surface-container-low border border-outline-variant text-on-surface px-3.5 py-2 flex items-center justify-between gap-2 shadow-sm">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-tertiary"></span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Flood Warning • Assembly A</span>
+        </div>
+        <span class="font-mono text-mono-sm tabular-nums text-secondary" data-design-text-token="mono-sm">3 min</span>
+      </a>
+    </div>
+
+    <!-- iOS Large Title Header -->
+    <header class="px-4 pt-2 pb-3 flex items-center justify-between">
+      <div>
+        <p class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Class 10 A • Main Campus</p>
+        <h1 class="font-headline text-display-lg-mobile text-navy" data-design-text-token="display-lg-mobile">Hello, Asha</h1>
+      </div>
+      <a href="../ios-alerts/iOSAlerts.html" aria-label="Open alerts" class="w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant flex items-center justify-center text-primary shadow-sm">
+        <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">person</span>
+      </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-4 flex flex-col gap-4">
+
+      <!-- iOS Squircle Widget Bento (2-up) -->
+      <section aria-label="Live campus widgets" class="grid grid-cols-2 gap-3 items-stretch">
+        <!-- Weather Widget -->
+        <div data-component-id="card-ios-widget-weather" data-component-type="card" data-component-variant="action" class="rounded-xl bg-primary-container text-on-primary-container p-4 shadow-sm flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm uppercase tracking-wider opacity-90" data-design-text-token="label-sm">Weather</span>
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">rainy</span>
+          </div>
+          <div>
+            <span class="font-headline text-display-lg-mobile tabular-nums block" data-design-text-token="display-lg-mobile">28°C</span>
+            <p class="font-body text-body-sm opacity-95" data-design-text-token="body-sm">Heavy rain • High</p>
+          </div>
+        </div>
+
+        <!-- Roll Call Widget -->
+        <a href="../ios-roll-call/iOSRollCall.html" data-component-id="card-ios-widget-rollcall" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-surface-container-lowest border border-outline-variant p-4 shadow-sm flex flex-col justify-between gap-3 text-left hover:bg-surface-container-low">
+          <div class="flex items-center justify-between w-full">
+            <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Roll Call</span>
+            <span class="material-symbols-outlined text-[20px] text-secondary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">how_to_reg</span>
+          </div>
+          <div class="w-full flex flex-col gap-1.5">
+            <span id="ios-rollcall-count" class="font-headline text-headline-md text-navy tabular-nums" data-design-text-token="headline-md">18 / 20</span>
+            <div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+              <div id="ios-rollcall-bar" class="h-full w-4/5 rounded-full bg-secondary"></div>
+            </div>
+          </div>
+        </a>
+      </section>
+
+      <!-- iOS Inset Grouped List: Safety Actions -->
+      <section aria-label="Safety actions" class="flex flex-col gap-1.5">
+        <h2 class="px-2 font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Safety &amp; Evacuation</h2>
+        <div class="rounded-xl bg-surface-container-lowest border border-outline-variant divide-y divide-outline-variant overflow-hidden shadow-sm">
+          <a href="../ios-safe-route/iOSSafeRoute.html" class="p-3.5 flex items-center justify-between gap-3 hover:bg-surface-container-low">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-DEFAULT bg-primary text-on-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">directions</span>
+              </div>
+              <div>
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Safe Route</p>
+                <p class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">Assembly Area A • 240 m</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-outline text-[20px]" aria-hidden="true">chevron_right</span>
+          </a>
+
+          <a href="../ios-alerts/iOSAlerts.html" class="p-3.5 flex items-center justify-between gap-3 hover:bg-surface-container-low">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-DEFAULT bg-tertiary text-on-tertiary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">warning</span>
+              </div>
+              <div>
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Active Alerts</p>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Flood warning • Library blocked</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="px-2 py-0.5 rounded-full bg-tertiary-soft text-on-tertiary-soft font-label text-label-sm tabular-nums" data-design-text-token="label-sm">2</span>
+              <span class="material-symbols-outlined text-outline text-[20px]" aria-hidden="true">chevron_right</span>
+            </div>
+          </a>
+
+          <button type="button" class="w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-surface-container-low">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-DEFAULT bg-warning text-on-warning flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">backpack</span>
+              </div>
+              <div>
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Emergency Kit</p>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Offline checklist</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-outline text-[20px]" aria-hidden="true">chevron_right</span>
+          </button>
+
+          <a href="../ios-first-aid/iOSFirstAid.html" class="w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-surface-container-low">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-DEFAULT bg-secondary text-on-secondary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">medical_services</span>
+              </div>
+              <div>
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">First Aid Notes</p>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Triage &amp; flood response</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-outline text-[20px]" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- iOS Offline Cache Footer Pill -->
+      <div class="rounded-xl bg-surface-container-low px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-on-surface-variant">
+          <span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">offline_pin</span>
+          <span class="font-body text-body-sm" data-design-text-token="body-sm">Offline campus map synced</span>
+        </div>
+        <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">RTK ±0.03m</span>
+      </div>
+
+    </main>
+
+    <!-- iOS Floating Pill Tab Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-20 px-4 pb-2">
+      <div class="rounded-full bg-surface-container-lowest border border-outline-variant shadow-md px-2 py-1.5 grid grid-cols-5 items-center">
+        <a href="../ios-home/iOSHome.html" aria-current="page" class="flex flex-col items-center gap-0.5 py-1 rounded-full bg-primary-soft text-primary">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+        </a>
+        <a href="../ios-alerts/iOSAlerts.html" class="flex flex-col items-center gap-0.5 py-1 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Alerts</span>
+        </a>
+        <a href="../ios-safe-route/iOSSafeRoute.html" class="flex flex-col items-center gap-0.5 py-1 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">map</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Map</span>
+        </a>
+        <a href="../ios-sos/iOSSOS.html" class="flex flex-col items-center gap-0.5 py-1 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">emergency_home</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">SOS</span>
+        </a>
+        <a href="../ios-more/iOSMore.html" class="flex flex-col items-center gap-0.5 py-1 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">More</span>
+        </a>
+      </div>
+      <div class="mt-2 flex justify-center">
+        <span class="w-32 h-1 rounded-full bg-on-surface"></span>
+      </div>
+    </nav>
+
+  </div>
+  <script>
+    let iosCheckedIn = false;
+    function toggleIosRollCall() {
+      iosCheckedIn = !iosCheckedIn;
+      document.getElementById('ios-rollcall-count').textContent = iosCheckedIn ? '19 / 20' : '18 / 20';
+    }
+  </script>
+
+
+</body></html>

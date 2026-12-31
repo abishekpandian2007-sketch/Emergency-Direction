@@ -15,81 +15,104 @@ enum class AppThemeMode {
     SYSTEM
 }
 
-// Wayfinding Safety Palette Colors
-val WayfindingNavy = Color(0xFF0D1326)
+// Stitch Design System Colors
+val StitchNavyHeading = Color(0xFFDCE4F7)
+val StitchNavyDarkBg = Color(0xFF0F131F)
+val StitchEmergencyRed = Color(0xFFE53935)
+val StitchSafetyEmerald = Color(0xFF82D7B7)
+val StitchWarningAmber = Color(0xFFFBBF24)
+
+// Backwards-compatible Wayfinding Color Aliases
+val WayfindingNavy = Color(0xFF0F131F)
 val WayfindingEmergencyRed = Color(0xFFE53935)
-val WayfindingAmber = Color(0xFFFFB300)
-val WayfindingSafeGreen = Color(0xFF0E7A52)
-val WayfindingWarmOffWhite = Color(0xFFF7F5F0)
-val WayfindingMidnightDark = Color(0xFF0E1118)
+val WayfindingAmber = Color(0xFFFBBF24)
+val WayfindingSafeGreen = Color(0xFF82D7B7)
 
-// High Contrast Wayfinding Dark Color Scheme
+// Stitch Dark Color Scheme (Material 3)
 private val ExpressiveDarkColorScheme = darkColorScheme(
-    primary = WayfindingNavy,
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFF131D3B),
-    onPrimaryContainer = WayfindingWarmOffWhite,
+    primary = Color(0xFF8AA8FF),
+    onPrimary = Color(0xFF00184A),
+    primaryContainer = Color(0xFF2757C3),
+    onPrimaryContainer = Color(0xFFFFFFFF),
 
-    secondary = WayfindingSafeGreen,
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFF07472F),
-    onSecondaryContainer = Color(0xFFA7F3D0),
+    secondary = Color(0xFF82D7B7),
+    onSecondary = Color(0xFF002117),
+    secondaryContainer = Color(0xFF006C52),
+    onSecondaryContainer = Color(0xFFFFFFFF),
 
-    tertiary = WayfindingAmber,
-    onTertiary = WayfindingNavy,
-    tertiaryContainer = Color(0xFF5C3C00),
-    onTertiaryContainer = WayfindingAmber,
+    tertiary = Color(0xFFFF8A79),
+    onTertiary = Color(0xFF410000),
+    tertiaryContainer = Color(0xFFB91E14),
+    onTertiaryContainer = Color(0xFFFFFFFF),
 
-    error = WayfindingEmergencyRed,
-    onError = Color.White,
-    errorContainer = Color(0xFF5C130D),
-    onErrorContainer = Color(0xFFFCA5A5),
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690004),
+    errorContainer = Color(0xFF930009),
+    onErrorContainer = Color(0xFFFFDAD5),
 
-    background = WayfindingMidnightDark,
-    onBackground = WayfindingWarmOffWhite,
-    surface = Color(0xFF141924),
-    onSurface = WayfindingWarmOffWhite,
-    surfaceVariant = Color(0xFF1E283C),
-    onSurfaceVariant = Color(0xFFCBD5E1)
+    background = Color(0xFF0F131F),
+    onBackground = Color(0xFFDFE1F3),
+    surface = Color(0xFF0F131F),
+    onSurface = Color(0xFFDFE1F3),
+
+    surfaceContainerLowest = Color(0xFF0A0E19),
+    surfaceContainerLow = Color(0xFF181B27),
+    surfaceContainer = Color(0xFF1C1F2B),
+    surfaceContainerHigh = Color(0xFF262A36),
+    surfaceContainerHighest = Color(0xFF313441),
+
+    surfaceVariant = Color(0xFF1C1F2B),
+    onSurfaceVariant = Color(0xFFC3C6D5),
+    outline = Color(0xFF8D909F),
+    outlineVariant = Color(0xFF434653)
 )
 
-// High Contrast Wayfinding Light Color Scheme
+// Stitch Light Color Scheme (Material 3)
 private val ExpressiveLightColorScheme = lightColorScheme(
-    primary = WayfindingNavy,
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFE2E9F5),
-    onPrimaryContainer = WayfindingNavy,
+    primary = Color(0xFF1B49B2),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFDBE1FF),
+    onPrimaryContainer = Color(0xFF00184A),
 
-    secondary = WayfindingSafeGreen,
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFD1FAE5),
-    onSecondaryContainer = WayfindingSafeGreen,
+    secondary = Color(0xFF006C52),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFF9DF4D2),
+    onSecondaryContainer = Color(0xFF002117),
 
-    tertiary = WayfindingAmber,
-    onTertiary = WayfindingNavy,
-    tertiaryContainer = Color(0xFFFFF3D6),
-    onTertiaryContainer = WayfindingNavy,
+    tertiary = Color(0xFFB91E14),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFFFDAD5),
+    onTertiaryContainer = Color(0xFF410000),
 
-    error = WayfindingEmergencyRed,
-    onError = Color.White,
-    errorContainer = Color(0xFFFEE2E2),
-    onErrorContainer = Color(0xFF991B1B),
+    error = Color(0xFFBA1A1A),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFFFDAD6),
+    onErrorContainer = Color(0xFF410002),
 
-    background = Color.White,
-    onBackground = WayfindingNavy,
-    surface = Color.White,
-    onSurface = WayfindingNavy,
-    surfaceVariant = Color(0xFFEBE8E1),
-    onSurfaceVariant = Color(0xFF475569)
+    background = Color(0xFFF8F9FF),
+    onBackground = Color(0xFF181B27),
+    surface = Color(0xFFF8F9FF),
+    onSurface = Color(0xFF181B27),
+
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFECEEF8),
+    surfaceContainer = Color(0xFFE6E8F2),
+    surfaceContainerHigh = Color(0xFFE0E2EC),
+    surfaceContainerHighest = Color(0xFFDADCE6),
+
+    surfaceVariant = Color(0xFFE2E4F0),
+    onSurfaceVariant = Color(0xFF434653),
+    outline = Color(0xFF747683),
+    outlineVariant = Color(0xFFC3C6D5)
 )
 
-// Expressive Shapes Token Definition
+// Expressive Shapes Token Definition (Stitch system radii)
 val ExpressiveShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(32.dp)
+    extraSmall = RoundedCornerShape(6.dp),
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(24.dp)
 )
 
 /**

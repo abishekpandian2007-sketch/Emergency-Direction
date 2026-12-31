@@ -1,0 +1,309 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Android — Safe Route (Material 3 Expressive)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0043AF',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1D5BD6',
+        'on-primary-container': '#FFFFFF',
+        'primary-soft': '#EEF0FF',
+        'on-primary-soft': '#002B75',
+        'secondary': '#006C52',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#0F7B5F',
+        'on-secondary-container': '#FFFFFF',
+        'secondary-soft': '#E8F8F2',
+        'on-secondary-soft': '#003829',
+        'tertiary': '#9D0002',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#C41C13',
+        'on-tertiary-container': '#FFFFFF',
+        'tertiary-soft': '#FFEDEA',
+        'on-tertiary-soft': '#690001',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'navy': '#0F233C',
+        'on-navy': '#FFFFFF',
+        'background': '#F5F6FA',
+        'on-background': '#191B23',
+        'surface': '#F5F6FA',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F3F3FE',
+        'surface-container': '#EDEDF8',
+        'surface-container-high': '#E7E7F2',
+        'surface-container-highest': '#E1E2EC',
+        'on-surface': '#191B23',
+        'on-surface-variant': '#434654',
+        'outline': '#737685',
+        'outline-variant': '#C3C6D6',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-surface flex flex-col relative pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Android Status Bar -->
+    <div class="px-4 pt-3 pb-1 flex items-center justify-between text-on-surface">
+      <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">9:41</span>
+      <div class="flex items-center gap-1.5 text-on-surface">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">battery_full</span>
+      </div>
+    </div>
+
+    <!-- Material 3 Search Bar Header -->
+    <header class="px-4 pt-2 pb-3 flex flex-col gap-2">
+      <div class="flex items-center gap-2 rounded-full bg-surface-container-low border border-outline-variant px-3.5 py-2">
+        <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">search</span>
+        <span class="flex-1 font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Assembly Area A • Campus</span>
+        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-soft text-on-secondary-soft font-label text-label-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+          <span data-design-text-token="label-sm">RTK</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-4 flex flex-col">
+
+      <!-- Campus Evacuation Map with Floating M3 Overlays -->
+      <section aria-label="Campus evacuation map" class="relative rounded-xl overflow-hidden border border-outline-variant bg-surface-container-lowest shadow-sm">
+        <svg viewBox="0 0 360 360" class="w-full h-[350px] block" role="img" aria-label="Campus evacuation route to Assembly Area A avoiding blocked Library corridor">
+          <rect width="360" height="360" fill="#EFECE6"></rect>
+          <path d="M0 328 Q180 318 360 332 L360 360 L0 360 Z" fill="#9BD0E8"></path>
+          <text x="275" y="348" fill="#1D4E6E" font-size="10" font-family="Instrument Sans, sans-serif" font-weight="600">Canal</text>
+          <rect x="0" y="98" width="360" height="16" fill="#F8D296"></rect>
+          <rect x="148" y="0" width="16" height="320" fill="#FFFFFF"></rect>
+          <rect x="0" y="294" width="360" height="14" fill="#FFFFFF"></rect>
+          <rect x="148" y="190" width="130" height="12" fill="#FFFFFF"></rect>
+          <rect x="20" y="206" width="96" height="68" rx="6" fill="#A9DF9C" stroke="#FFFFFF" stroke-width="2"></rect>
+          <rect x="34" y="218" width="68" height="44" rx="4" fill="none" stroke="#FFFFFF" stroke-width="1.5"></rect>
+          <rect x="180" y="16" width="124" height="72" rx="8" fill="#B7E4AD"></rect>
+          <circle cx="204" cy="34" r="5" fill="#77B96C"></circle>
+          <circle cx="222" cy="46" r="4" fill="#77B96C"></circle>
+          <circle cx="278" cy="30" r="6" fill="#77B96C"></circle>
+          <rect x="22" y="28" width="42" height="54" rx="4" fill="#D5D2CA"></rect>
+          <rect x="78" y="36" width="48" height="46" rx="4" fill="#D5D2CA"></rect>
+          <rect x="22" y="128" width="94" height="46" rx="4" fill="#D5D2CA"></rect>
+          <rect x="190" y="128" width="76" height="46" rx="4" fill="#D5D2CA"></rect>
+          <rect x="282" y="128" width="54" height="74" rx="4" fill="#D5D2CA"></rect>
+          <rect x="190" y="214" width="78" height="62" rx="4" fill="#D5D2CA"></rect>
+          <text x="58" y="109" fill="#5A5E6C" font-size="9" font-family="Instrument Sans, sans-serif" font-weight="600">College Road</text>
+          <text x="38" y="154" fill="#434654" font-size="9" font-family="Instrument Sans, sans-serif" font-weight="600">Science Block</text>
+          <text x="208" y="154" fill="#434654" font-size="9" font-family="Instrument Sans, sans-serif" font-weight="600">Hostel</text>
+          <text x="210" y="248" fill="#434654" font-size="9" font-family="Instrument Sans, sans-serif" font-weight="600">Library</text>
+          <text x="202" y="78" fill="#1E4D2B" font-size="9" font-family="Instrument Sans, sans-serif" font-weight="700">Assembly Ground</text>
+          <text x="192" y="304" fill="#5A5E6C" font-size="9" font-family="Instrument Sans, sans-serif" font-weight="600">River View Street</text>
+          <circle cx="228" cy="212" r="12" fill="#C41C13"></circle>
+          <rect x="221" y="210" width="14" height="4" rx="2" fill="#FFFFFF"></rect>
+          <text x="210" y="234" fill="#9D0002" font-size="9" font-family="Instrument Sans, sans-serif" font-weight="700">Blocked</text>
+          <path d="M58 301 L156 301 L156 106 L252 106 L252 52" fill="none" stroke="#1D5BD6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+          <circle cx="58" cy="301" r="10" fill="#1D5BD6" fill-opacity="0.22"></circle>
+          <circle cx="58" cy="301" r="6" fill="#1D5BD6" stroke="#FFFFFF" stroke-width="2"></circle>
+          <path d="M252 24 C242 24 235 31 235 41 C235 53 252 68 252 68 C252 68 269 53 269 41 C269 31 262 24 252 24 Z" fill="#0F7B5F" stroke="#FFFFFF" stroke-width="2"></path>
+          <circle cx="252" cy="40" r="5" fill="#FFFFFF"></circle>
+        </svg>
+
+        <!-- Floating M3 Weather Pill -->
+        <div class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-container text-on-primary-container shadow-sm">
+          <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">rainy</span>
+          <span class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">28°C • Heavy rain</span>
+        </div>
+
+        <!-- Floating M3 Map Controls -->
+        <div class="absolute right-3 bottom-6 flex flex-col gap-2">
+          <button data-component-id="button-m3-map-control" data-component-type="button" data-component-variant="tonal" type="button" aria-label="Center on my location" class="w-10 h-10 rounded-lg bg-primary-soft text-on-primary-soft shadow-sm flex items-center justify-center hover:bg-primary hover:text-on-primary">
+            <span class="material-symbols-outlined text-[20px]">my_location</span>
+          </button>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Zoom in map" class="w-10 h-10 rounded-lg bg-surface-container-lowest text-on-surface border border-outline-variant shadow-sm flex items-center justify-center hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-[20px]">add</span>
+          </button>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Zoom out map" class="w-10 h-10 rounded-lg bg-surface-container-lowest text-on-surface border border-outline-variant shadow-sm flex items-center justify-center hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-[20px]">remove</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- M3 Standard Bottom Sheet -->
+      <section aria-label="Route guidance" data-component-id="card-m3-bottom-sheet" data-component-type="card" data-component-variant="elevated" class="-mt-3 relative z-10 rounded-t-xl rounded-b-xl bg-surface-container-lowest border border-outline-variant shadow-md px-4 pt-3 pb-4 flex flex-col gap-3">
+        <div class="flex justify-center">
+          <span class="w-8 h-1 rounded-full bg-outline-variant"></span>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-headline text-headline-md text-navy" data-design-text-token="headline-md">Assembly Area A</h1>
+              <span class="px-2 py-0.5 rounded-full bg-secondary-soft text-on-secondary-soft font-label text-label-sm" data-design-text-token="label-sm">Safe</span>
+            </div>
+            <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">240 m • 3 min walk • Avoids Library</p>
+          </div>
+          <div class="w-10 h-10 rounded-full bg-secondary-soft text-secondary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">directions_walk</span>
+          </div>
+        </div>
+
+        <!-- Turn-by-Turn Chip Strip -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container-low text-on-surface font-label text-label-sm shrink-0">
+            <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">turn_right</span>
+            <span data-design-text-token="label-sm">1. College Rd</span>
+          </span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container-low text-on-surface font-label text-label-sm shrink-0">
+            <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">straight</span>
+            <span data-design-text-token="label-sm">2. North Gate</span>
+          </span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-secondary-soft text-on-secondary-soft font-label text-label-sm shrink-0">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">flag</span>
+            <span data-design-text-token="label-sm">3. Assembly A</span>
+          </span>
+        </div>
+
+        <!-- M3 Split Action Row -->
+        <div class="flex items-center gap-2">
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="toggleGuidance(this)" class="flex-1 inline-flex items-center justify-center gap-2 min-h-10 px-4 py-2.5 rounded-full bg-primary text-on-primary font-label text-label-md hover:bg-primary-container">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">navigation</span>
+            <span data-design-text-token="label-md">Start Guidance</span>
+          </button>
+          <a href="../android-sos-light/AndroidSOSLight.html" class="inline-flex items-center justify-center gap-1.5 min-h-10 px-4 py-2.5 rounded-full bg-tertiary-soft text-on-tertiary-soft font-label text-label-md hover:bg-error-container">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sos</span>
+            <span data-design-text-token="label-md">SOS</span>
+          </a>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Material 3 Bottom Navigation Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-surface-container-low border-t border-outline-variant z-20 pt-2 pb-2 px-2">
+      <div class="grid grid-cols-5 items-center">
+        <a href="../android-home-light/AndroidHomeLight.html" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-on-surface">
+          <span class="px-4 py-0.5 rounded-full flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+          </span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+        </a>
+        <a href="../android-alerts-light/AndroidAlertsLight.html" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-on-surface">
+          <span class="px-4 py-0.5 rounded-full flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+          </span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Alerts</span>
+        </a>
+        <a href="../android-safe-route-light/AndroidSafeRouteLight.html" aria-current="page" class="flex flex-col items-center gap-1 py-1">
+          <span class="px-4 py-0.5 rounded-full bg-primary-soft text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">map</span>
+          </span>
+          <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Map</span>
+        </a>
+        <a href="../android-sos-light/AndroidSOSLight.html" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-on-surface">
+          <span class="px-4 py-0.5 rounded-full flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">emergency_home</span>
+          </span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">SOS</span>
+        </a>
+        <a href="../android-more-light/AndroidMoreLight.html" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-on-surface">
+          <span class="px-4 py-0.5 rounded-full flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">More</span>
+        </a>
+      </div>
+      <div class="mt-2 flex justify-center">
+        <span class="w-24 h-1 rounded-full bg-outline-variant"></span>
+      </div>
+    </nav>
+
+  </div>
+  <script>
+    function toggleGuidance(btn) {
+      const label = btn.querySelector('span[data-design-text-token]');
+      if (label.textContent === 'Start Guidance') {
+        label.textContent = 'Guidance Active';
+      } else {
+        label.textContent = 'Start Guidance';
+      }
+    }
+  </script>
+
+
+</body></html>

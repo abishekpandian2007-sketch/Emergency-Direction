@@ -1,0 +1,273 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iOS — Emergency SOS (SwiftUI)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0043AF',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1D5BD6',
+        'on-primary-container': '#FFFFFF',
+        'primary-soft': '#EEF0FF',
+        'on-primary-soft': '#002B75',
+        'secondary': '#006C52',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#0F7B5F',
+        'on-secondary-container': '#FFFFFF',
+        'secondary-soft': '#E8F8F2',
+        'on-secondary-soft': '#003829',
+        'tertiary': '#9D0002',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#C41C13',
+        'on-tertiary-container': '#FFFFFF',
+        'tertiary-soft': '#FFEDEA',
+        'on-tertiary-soft': '#690001',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'navy': '#0F233C',
+        'on-navy': '#FFFFFF',
+        'background': '#F5F6FA',
+        'on-background': '#191B23',
+        'surface': '#F5F6FA',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F3F3FE',
+        'surface-container': '#EDEDF8',
+        'surface-container-high': '#E7E7F2',
+        'surface-container-highest': '#E1E2EC',
+        'on-surface': '#191B23',
+        'on-surface-variant': '#434654',
+        'outline': '#737685',
+        'outline-variant': '#C3C6D6',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-surface flex flex-col relative pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- iOS Status Bar -->
+    <div class="px-5 pt-3 pb-1 flex items-center justify-between text-on-surface">
+      <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">9:41</span>
+      <span class="w-24 h-6 rounded-full bg-navy" aria-hidden="true"></span>
+      <div class="flex items-center gap-1.5 text-on-surface">
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[17px]" aria-hidden="true">battery_full</span>
+      </div>
+    </div>
+
+    <!-- iOS Large Title Header -->
+    <header class="px-4 pt-2 pb-3 flex items-center justify-between">
+      <h1 class="font-headline text-display-lg-mobile text-navy" data-design-text-token="display-lg-mobile">Emergency SOS</h1>
+      <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-soft text-on-secondary-soft font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">
+        GPS ±0.4m
+      </span>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-4 flex flex-col gap-5">
+
+      <!-- iOS Medical ID / Student Card -->
+      <article data-component-id="card-ios-medical-id" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-surface-container-lowest border border-outline-variant p-4 shadow-sm flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-full bg-tertiary-soft text-tertiary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">medical_information</span>
+          </div>
+          <div>
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Asha • Class 10 A</h2>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Science Block • Medical ID ready</p>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-tertiary-soft text-on-tertiary-soft font-label text-label-sm" data-design-text-token="label-sm">ID</span>
+      </article>
+
+      <!-- iOS Segmented Hazard Selector -->
+      <section aria-label="Select emergency type" class="flex flex-col gap-2">
+        <span class="px-1 font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Emergency Type</span>
+        <div class="grid grid-cols-4 gap-1 p-1 rounded-lg bg-surface-container">
+          <button type="button" aria-pressed="true" class="ios-hazard-seg py-2 px-1 rounded-md bg-surface-container-lowest text-tertiary shadow-sm font-label text-label-md text-center">
+            <span data-design-text-token="label-md">Flood</span>
+          </button>
+          <button type="button" aria-pressed="false" class="ios-hazard-seg py-2 px-1 rounded-md text-on-surface-variant font-label text-label-md text-center">
+            <span data-design-text-token="label-md">Quake</span>
+          </button>
+          <button type="button" aria-pressed="false" class="ios-hazard-seg py-2 px-1 rounded-md text-on-surface-variant font-label text-label-md text-center">
+            <span data-design-text-token="label-md">Fire</span>
+          </button>
+          <button type="button" aria-pressed="false" class="ios-hazard-seg py-2 px-1 rounded-md text-on-surface-variant font-label text-label-md text-center">
+            <span data-design-text-token="label-md">Medical</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- iOS Slide-to-SOS Control -->
+      <section aria-label="Slide to send SOS" class="rounded-xl bg-tertiary-soft border border-tertiary p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="font-title text-title-md text-on-tertiary-soft" data-design-text-token="title-md">Emergency Beacon</span>
+          <span class="font-mono text-mono-sm text-on-tertiary-soft" data-design-text-token="mono-sm">Auto-location</span>
+        </div>
+
+        <button type="button" id="ios-slide-sos" onclick="triggerIosSos()" class="w-full rounded-full bg-surface-container-lowest border border-tertiary p-1.5 flex items-center justify-between gap-3 shadow-sm hover:bg-surface-container-low">
+          <span class="w-12 h-12 rounded-full bg-tertiary text-on-tertiary flex items-center justify-center shrink-0">
+            <span class="font-label text-label-md" data-design-text-token="label-md">SOS</span>
+          </span>
+          <span id="ios-slide-label" class="flex-1 font-label text-label-md text-tertiary text-center" data-design-text-token="label-md">Slide or tap to send SOS</span>
+          <span class="material-symbols-outlined text-tertiary pr-3 text-[20px]" aria-hidden="true">double_arrow</span>
+        </button>
+
+        <p id="ios-sos-note" class="font-body text-body-sm text-on-tertiary-soft text-center" data-design-text-token="body-sm">
+          Alerts school responders with your Science Block coordinates
+        </p>
+      </section>
+
+      <!-- iOS Inset Grouped Emergency Actions -->
+      <section aria-label="Direct emergency actions" class="rounded-xl bg-surface-container-lowest border border-outline-variant divide-y divide-outline-variant overflow-hidden shadow-sm">
+        <button type="button" class="w-full p-4 flex items-center justify-between gap-3 text-left hover:bg-surface-container-low">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-tertiary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">call</span>
+            <span class="font-title text-title-md text-tertiary" data-design-text-token="title-md">Call 112 Emergency</span>
+          </div>
+          <span class="material-symbols-outlined text-outline text-[20px]" aria-hidden="true">chevron_right</span>
+        </button>
+        <button type="button" class="w-full p-4 flex items-center justify-between gap-3 text-left hover:bg-surface-container-low">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">share_location</span>
+            <span class="font-title text-title-md text-primary" data-design-text-token="title-md">Share Live Location</span>
+          </div>
+          <span class="material-symbols-outlined text-outline text-[20px]" aria-hidden="true">chevron_right</span>
+        </button>
+      </section>
+
+    </main>
+
+    <!-- iOS Floating Pill Tab Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-20 px-4 pb-2">
+      <div class="rounded-full bg-surface-container-lowest border border-outline-variant shadow-md px-2 py-1.5 grid grid-cols-5 items-center">
+        <a href="../ios-home-light/iOSHomeLight.html" class="flex flex-col items-center gap-0.5 py-1 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+        </a>
+        <a href="../ios-alerts-light/iOSAlertsLight.html" class="flex flex-col items-center gap-0.5 py-1 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Alerts</span>
+        </a>
+        <a href="../ios-safe-route-light/iOSSafeRouteLight.html" class="flex flex-col items-center gap-0.5 py-1 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">map</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Map</span>
+        </a>
+        <a href="../ios-sos-light/iOSSOSLight.html" aria-current="page" class="flex flex-col items-center gap-0.5 py-1 rounded-full bg-tertiary-soft text-tertiary">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">emergency_home</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">SOS</span>
+        </a>
+        <a href="../ios-more-light/iOSMoreLight.html" class="flex flex-col items-center gap-0.5 py-1 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">More</span>
+        </a>
+      </div>
+      <div class="mt-2 flex justify-center">
+        <span class="w-32 h-1 rounded-full bg-on-surface"></span>
+      </div>
+    </nav>
+
+  </div>
+  <script>
+    const iosHazards = document.querySelectorAll('.ios-hazard-seg');
+    iosHazards.forEach((seg) => {
+      seg.addEventListener('click', () => {
+        iosHazards.forEach((s) => {
+          const active = s === seg;
+          s.setAttribute('aria-pressed', active ? 'true' : 'false');
+          s.classList.toggle('bg-surface-container-lowest', active);
+          s.classList.toggle('text-tertiary', active);
+          s.classList.toggle('shadow-sm', active);
+          s.classList.toggle('text-on-surface-variant', !active);
+        });
+      });
+    });
+
+    function triggerIosSos() {
+      const label = document.getElementById('ios-slide-label');
+      const note = document.getElementById('ios-sos-note');
+      label.textContent = 'SOS Sent to Campus Staff';
+      note.textContent = 'Live Science Block coordinates shared.';
+    }
+  </script>
+
+
+</body></html>

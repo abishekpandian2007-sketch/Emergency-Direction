@@ -1,0 +1,329 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iOS — Teacher Roll Call (SwiftUI)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0043AF',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1D5BD6',
+        'on-primary-container': '#FFFFFF',
+        'primary-soft': '#EEF0FF',
+        'on-primary-soft': '#002B75',
+        'secondary': '#006C52',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#0F7B5F',
+        'on-secondary-container': '#FFFFFF',
+        'secondary-soft': '#E8F8F2',
+        'on-secondary-soft': '#003829',
+        'tertiary': '#9D0002',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#C41C13',
+        'on-tertiary-container': '#FFFFFF',
+        'tertiary-soft': '#FFEDEA',
+        'on-tertiary-soft': '#690001',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'navy': '#0F233C',
+        'on-navy': '#FFFFFF',
+        'background': '#F5F6FA',
+        'on-background': '#191B23',
+        'surface': '#F5F6FA',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F3F3FE',
+        'surface-container': '#EDEDF8',
+        'surface-container-high': '#E7E7F2',
+        'surface-container-highest': '#E1E2EC',
+        'on-surface': '#191B23',
+        'on-surface-variant': '#434654',
+        'outline': '#737685',
+        'outline-variant': '#C3C6D6',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-surface flex flex-col relative pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- iOS Status Bar -->
+    <div class="px-5 pt-3 pb-1 flex items-center justify-between text-on-surface">
+      <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">9:41</span>
+      <span class="w-24 h-6 rounded-full bg-navy" aria-hidden="true"></span>
+      <div class="flex items-center gap-1.5 text-on-surface">
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-[17px]" aria-hidden="true">battery_full</span>
+      </div>
+    </div>
+
+    <!-- iOS Contextual Navigation Header -->
+    <header class="px-4 pt-2 pb-3 flex items-center justify-between gap-2">
+      <a href="../ios-home-light/iOSHomeLight.html" class="inline-flex items-center gap-0.5 text-primary font-label text-label-lg">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
+        <span data-design-text-token="label-lg">Home</span>
+      </a>
+      <h1 class="font-headline text-headline-md text-navy" data-design-text-token="headline-md">Roll Call</h1>
+      <span class="px-2.5 py-1 rounded-full bg-secondary-soft text-on-secondary-soft font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">10 A</span>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-4 flex flex-col gap-4">
+
+      <!-- iOS Headcount Widget Card -->
+      <article data-component-id="card-ios-headcount" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-surface-container-lowest border border-outline-variant p-4 shadow-sm flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Assembly Area A</span>
+            <h2 id="ios-rc-title" class="font-headline text-display-lg-mobile text-navy tabular-nums" data-design-text-token="display-lg-mobile">18 / 20 safe</h2>
+          </div>
+          <span id="ios-rc-pending" class="px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">2 pending</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+          <div class="h-full w-4/5 rounded-full bg-secondary"></div>
+        </div>
+      </article>
+
+      <!-- iOS Segmented Filter -->
+      <div role="group" aria-label="Filter students" class="grid grid-cols-3 gap-1 p-1 rounded-lg bg-surface-container">
+        <button type="button" data-filter="all" aria-pressed="true" class="ios-rc-seg py-1.5 px-3 rounded-md bg-surface-container-lowest text-on-surface shadow-sm font-label text-label-md">
+          <span data-design-text-token="label-md">All</span>
+        </button>
+        <button type="button" data-filter="pending" aria-pressed="false" class="ios-rc-seg py-1.5 px-3 rounded-md text-on-surface-variant font-label text-label-md">
+          <span data-design-text-token="label-md">Pending</span>
+        </button>
+        <button type="button" data-filter="safe" aria-pressed="false" class="ios-rc-seg py-1.5 px-3 rounded-md text-on-surface-variant font-label text-label-md">
+          <span data-design-text-token="label-md">Safe</span>
+        </button>
+      </div>
+
+      <!-- SwiftUI Inset Grouped Student List -->
+      <section aria-label="Student headcount list" class="rounded-xl bg-surface-container-lowest border border-outline-variant divide-y divide-outline-variant overflow-hidden shadow-sm">
+
+        <button type="button" data-status="pending" onclick="toggleIosStudent(this)" class="ios-rc-row w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-surface-container-low">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
+              <span class="font-label text-label-md" data-design-text-token="label-md">RV</span>
+            </div>
+            <div>
+              <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Rohan Verma</p>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Science Block</p>
+            </div>
+          </div>
+          <span class="ios-rc-badge px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">Pending</span>
+        </button>
+
+        <button type="button" data-status="pending" onclick="toggleIosStudent(this)" class="ios-rc-row w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-surface-container-low">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
+              <span class="font-label text-label-md" data-design-text-token="label-md">DS</span>
+            </div>
+            <div>
+              <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Diya Sharma</p>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Hostel Gate</p>
+            </div>
+          </div>
+          <span class="ios-rc-badge px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">Pending</span>
+        </button>
+
+        <button type="button" data-status="safe" onclick="toggleIosStudent(this)" class="ios-rc-row w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-surface-container-low">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-secondary-soft text-on-secondary-soft flex items-center justify-center shrink-0">
+              <span class="font-label text-label-md" data-design-text-token="label-md">AN</span>
+            </div>
+            <div>
+              <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Asha Nair</p>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Assembly Area A</p>
+            </div>
+          </div>
+          <span class="ios-rc-badge px-2.5 py-1 rounded-full bg-secondary-soft text-on-secondary-soft font-label text-label-sm" data-design-text-token="label-sm">Safe</span>
+        </button>
+
+        <button type="button" data-status="safe" onclick="toggleIosStudent(this)" class="ios-rc-row w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-surface-container-low">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-secondary-soft text-on-secondary-soft flex items-center justify-center shrink-0">
+              <span class="font-label text-label-md" data-design-text-token="label-md">MI</span>
+            </div>
+            <div>
+              <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Meera Iyer</p>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Assembly Area A</p>
+            </div>
+          </div>
+          <span class="ios-rc-badge px-2.5 py-1 rounded-full bg-secondary-soft text-on-secondary-soft font-label text-label-sm" data-design-text-token="label-sm">Safe</span>
+        </button>
+
+        <button type="button" data-status="safe" onclick="toggleIosStudent(this)" class="ios-rc-row w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-surface-container-low">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-secondary-soft text-on-secondary-soft flex items-center justify-center shrink-0">
+              <span class="font-label text-label-md" data-design-text-token="label-md">KR</span>
+            </div>
+            <div>
+              <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Karthik Rao</p>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Assembly Area A</p>
+            </div>
+          </div>
+          <span class="ios-rc-badge px-2.5 py-1 rounded-full bg-secondary-soft text-on-secondary-soft font-label text-label-sm" data-design-text-token="label-sm">Safe</span>
+        </button>
+
+      </section>
+
+      <!-- Submit Headcount CTA -->
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="this.querySelector(&#39;span[data-design-text-token]&#39;).textContent = &#39;Synced&#39;" class="w-full inline-flex items-center justify-center gap-2 min-h-12 px-5 py-3 rounded-full bg-primary text-on-primary font-label text-label-lg shadow-sm hover:bg-primary-container">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">cloud_done</span>
+        <span data-design-text-token="label-lg">Submit Roll Call</span>
+      </button>
+
+    </main>
+
+    <!-- iOS Floating Pill Tab Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-20 px-4 pb-2">
+      <div class="rounded-full bg-surface-container-lowest border border-outline-variant shadow-md px-2 py-1.5 grid grid-cols-5 items-center">
+        <a href="../ios-home-light/iOSHomeLight.html" class="flex flex-col items-center gap-0.5 py-1 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+        </a>
+        <a href="../ios-alerts-light/iOSAlertsLight.html" class="flex flex-col items-center gap-0.5 py-1 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Alerts</span>
+        </a>
+        <a href="../ios-safe-route-light/iOSSafeRouteLight.html" class="flex flex-col items-center gap-0.5 py-1 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">map</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Map</span>
+        </a>
+        <a href="../ios-sos-light/iOSSOSLight.html" class="flex flex-col items-center gap-0.5 py-1 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">emergency_home</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">SOS</span>
+        </a>
+        <a href="../ios-more-light/iOSMoreLight.html" class="flex flex-col items-center gap-0.5 py-1 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">More</span>
+        </a>
+      </div>
+      <div class="mt-2 flex justify-center">
+        <span class="w-32 h-1 rounded-full bg-on-surface"></span>
+      </div>
+    </nav>
+
+  </div>
+  <script>
+    let iosSafe = 18;
+    const iosTotal = 20;
+
+    function toggleIosStudent(row) {
+      const isPending = row.getAttribute('data-status') === 'pending';
+      const badge = row.querySelector('.ios-rc-badge');
+      if (isPending) {
+        row.setAttribute('data-status', 'safe');
+        badge.textContent = 'Safe';
+        badge.classList.remove('bg-warning-container', 'text-on-warning-container');
+        badge.classList.add('bg-secondary-soft', 'text-on-secondary-soft');
+        iosSafe = Math.min(iosTotal, iosSafe + 1);
+      } else {
+        row.setAttribute('data-status', 'pending');
+        badge.textContent = 'Pending';
+        badge.classList.remove('bg-secondary-soft', 'text-on-secondary-soft');
+        badge.classList.add('bg-warning-container', 'text-on-warning-container');
+        iosSafe = Math.max(0, iosSafe - 1);
+      }
+      document.getElementById('ios-rc-title').textContent = iosSafe + ' / ' + iosTotal + ' safe';
+      document.getElementById('ios-rc-pending').textContent = (iosTotal - iosSafe) + ' pending';
+    }
+
+    const segs = document.querySelectorAll('.ios-rc-seg');
+    const rows = document.querySelectorAll('.ios-rc-row');
+    segs.forEach((seg) => {
+      seg.addEventListener('click', () => {
+        const filter = seg.getAttribute('data-filter');
+        segs.forEach((s) => {
+          const active = s === seg;
+          s.setAttribute('aria-pressed', active ? 'true' : 'false');
+          s.classList.toggle('bg-surface-container-lowest', active);
+          s.classList.toggle('text-on-surface', active);
+          s.classList.toggle('shadow-sm', active);
+          s.classList.toggle('text-on-surface-variant', !active);
+        });
+        rows.forEach((row) => {
+          const st = row.getAttribute('data-status');
+          row.toggleAttribute('hidden', !(filter === 'all' || st === filter));
+        });
+      });
+    });
+  </script>
+
+
+</body></html>

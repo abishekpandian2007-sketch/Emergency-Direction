@@ -44,9 +44,11 @@ import com.team.emergencydirection.ui.screens.*
 import com.team.emergencydirection.ui.screens.admin.AdminPanelScreen
 import com.team.emergencydirection.ui.screens.alerts.AlertDetailScreen
 import com.team.emergencydirection.ui.screens.alerts.AlertsScreen
+import com.team.emergencydirection.ui.screens.contacts.EmergencyContactsScreen
 import com.team.emergencydirection.ui.screens.firstaid.FirstAidScreen
 import com.team.emergencydirection.ui.screens.kit.EmergencyKitScreen
 import com.team.emergencydirection.ui.screens.more.MoreScreen
+import com.team.emergencydirection.ui.screens.more.OfflineMapsScreen
 import com.team.emergencydirection.ui.screens.onboarding.SplashScreen
 import com.team.emergencydirection.ui.screens.rollcall.RollCallScreen
 import com.team.emergencydirection.ui.theme.*
@@ -56,11 +58,13 @@ import kotlinx.coroutines.launch
 enum class Screen(val label: String, val pageIndex: Int) {
     HOME("Home", 0),
     ALERTS("Alerts", 1),
-    MAP("Map", 2),
-    SOS("SOS", 3),
+    MAP("Safe Route", 2),
+    SOS("Emergency SOS", 3),
     MORE("More", 4),
     KIT("Kit", -1),
     FIRST_AID("First Aid", -1),
+    CONTACTS("Emergency Contacts", -1),
+    OFFLINE_MAPS("Offline Maps", -1),
     ROLL_CALL("Roll Call", -1),
     ADMIN("Admin", -1),
     ALERT_DETAIL("Alert Detail", -1)
@@ -237,9 +241,7 @@ fun App(
                 onBack = { unauthenticatedFirstAidActive = false }
             )
         } else if (isFirstLoginOnboarding) {
-            PermissionOnboardingScreen(onContinue = { locationGranted: Boolean, notificationsGranted: Boolean ->
-                isFirstLoginOnboarding = false
-            })
+            PermissionOnboardingScreen(onContinue = { _, _ -> isFirstLoginOnboarding = false })
         } else if (activeDrillReport != null) {
             DrillReportScreen(
                 report = activeDrillReport!!,
@@ -359,6 +361,8 @@ fun App(
                 ) {
                     val isSubScreen = currentScreen == Screen.KIT ||
                             currentScreen == Screen.FIRST_AID ||
+                            currentScreen == Screen.CONTACTS ||
+                            currentScreen == Screen.OFFLINE_MAPS ||
                             currentScreen == Screen.ROLL_CALL ||
                             currentScreen == Screen.ADMIN ||
                             currentScreen == Screen.ALERT_DETAIL
@@ -378,6 +382,8 @@ fun App(
                                 }
                                 Screen.KIT -> EmergencyKitScreen(onBack = { currentScreen = Screen.MORE })
                                 Screen.FIRST_AID -> FirstAidScreen(onCallEmergency112 = { }, onBack = { currentScreen = Screen.MORE })
+                                Screen.CONTACTS -> EmergencyContactsScreen(onBack = { currentScreen = Screen.MORE })
+                                Screen.OFFLINE_MAPS -> OfflineMapsScreen(onBack = { currentScreen = Screen.MORE })
                                 Screen.ROLL_CALL -> RollCallScreen(
                                     summary = rollCallSummary,
                                     students = rollCallStudents,

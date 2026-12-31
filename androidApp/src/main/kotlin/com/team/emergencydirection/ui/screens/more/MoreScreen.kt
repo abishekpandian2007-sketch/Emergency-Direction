@@ -21,6 +21,8 @@ import androidx.compose.ui.unit.sp
 import com.team.emergencydirection.model.User
 import com.team.emergencydirection.model.UserRole
 import com.team.emergencydirection.ui.Screen
+import com.team.emergencydirection.ui.theme.AppThemeMode
+import com.team.emergencydirection.ui.theme.MaterialExpressiveTheme
 
 @Composable
 fun MoreScreen(
@@ -29,34 +31,140 @@ fun MoreScreen(
     onSignOutClick: () -> Unit
 ) {
     var showSignOutConfirm by remember { mutableStateOf(false) }
+    var isRtkEnabled by remember { mutableStateOf(true) }
+    var isVoiceGuidanceEnabled by remember { mutableStateOf(true) }
 
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 100.dp),
+        contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 120.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        // Identity Card
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                shape = RoundedCornerShape(20.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(48.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = user.name.take(1).uppercase(),
+                                    fontSize = 22.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimary
+                                )
+                            }
+                        }
+
+                        Column {
+                            Text(
+                                text = user.name,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                            Text(
+                                text = "${user.classId ?: "Class 10 A"} • Main Campus",
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                            )
+                        }
+                    }
+
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                        shape = CircleShape
+                    ) {
+                        Text(
+                            text = user.role.label,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+            }
+        }
+
+        // Offline & GPS Toggles Section
         item {
             Text(
-                text = "ACCOUNT & SETTINGS",
+                text = "OFFLINE & GPS",
                 color = MaterialTheme.colorScheme.primary,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.8.sp
             )
             Spacer(modifier = Modifier.height(8.dp))
-            ProfileCard(user)
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+            ) {
+                Column {
+                    // Offline Maps
+                    ActionToggleRow(
+                        title = "Offline Campus Maps",
+                        subtitle = "14.2 MB cached",
+                        icon = Icons.Rounded.OfflinePin,
+                        iconTint = MaterialTheme.colorScheme.secondary,
+                        iconBg = MaterialTheme.colorScheme.secondaryContainer,
+                        onClick = { onNavigateTo(Screen.OFFLINE_MAPS) }
+                    )
+                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+                    // CORS / RTK Precision
+                    SwitchToggleRow(
+                        title = "CORS / RTK Precision",
+                        subtitle = "±0.03m active",
+                        icon = Icons.Rounded.MyLocation,
+                        iconTint = MaterialTheme.colorScheme.primary,
+                        iconBg = MaterialTheme.colorScheme.primaryContainer,
+                        checked = isRtkEnabled,
+                        onCheckedChange = { isRtkEnabled = it }
+                    )
+                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+                    // Voice Guidance
+                    SwitchToggleRow(
+                        title = "Voice Guidance",
+                        subtitle = "Outdoor turn prompts",
+                        icon = Icons.Rounded.VolumeUp,
+                        iconTint = MaterialTheme.colorScheme.tertiary,
+                        iconBg = MaterialTheme.colorScheme.tertiaryContainer,
+                        checked = isVoiceGuidanceEnabled,
+                        onCheckedChange = { isVoiceGuidanceEnabled = it }
+                    )
+                }
+            }
         }
 
+        // Campus Safety Directory & Tools Section
         item {
             Text(
-                text = "OFFLINE PREPAREDNESS",
+                text = "CAMPUS TOOLS",
                 color = MaterialTheme.colorScheme.primary,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = 0.8.sp,
-                modifier = Modifier.padding(top = 8.dp)
+                letterSpacing = 0.8.sp
             )
             Spacer(modifier = Modifier.height(8.dp))
             Card(
@@ -64,108 +172,77 @@ fun MoreScreen(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
             ) {
                 Column {
-                    ActionListItem(
-                        title = "Emergency Kit",
-                        subtitle = "Evacuation Checklist",
-                        icon = Icons.Rounded.Backpack,
-                        iconTint = MaterialTheme.colorScheme.secondary,
-                        onClick = { onNavigateTo(Screen.KIT) }
-                    )
-                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                    ActionListItem(
-                        title = "First Aid Guides",
-                        subtitle = "Offline Available",
-                        icon = Icons.Rounded.MedicalServices,
+                    ActionToggleRow(
+                        title = "Emergency Contacts",
+                        subtitle = "112 & Campus Control",
+                        icon = Icons.Rounded.ContactPhone,
                         iconTint = MaterialTheme.colorScheme.tertiary,
+                        iconBg = MaterialTheme.colorScheme.tertiaryContainer,
+                        onClick = { onNavigateTo(Screen.CONTACTS) }
+                    )
+                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+                    ActionToggleRow(
+                        title = "First-Aid Guide",
+                        subtitle = "CPR, Bleeding & Heat Stroke",
+                        icon = Icons.Rounded.MedicalServices,
+                        iconTint = MaterialTheme.colorScheme.primary,
+                        iconBg = MaterialTheme.colorScheme.primaryContainer,
                         onClick = { onNavigateTo(Screen.FIRST_AID) }
                     )
-                }
-            }
-        }
+                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 
-        if (user.role == UserRole.TEACHER || user.role == UserRole.ADMIN) {
-            item {
-                Text(
-                    text = "ROLE-BASED TOOLS",
-                    color = MaterialTheme.colorScheme.primary,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Card(
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-                ) {
-                    Column {
-                        ActionListItem(
+                    ActionToggleRow(
+                        title = "Emergency Kit Checklist",
+                        subtitle = "7-Item Evacuation Pack",
+                        icon = Icons.Rounded.Backpack,
+                        iconTint = MaterialTheme.colorScheme.secondary,
+                        iconBg = MaterialTheme.colorScheme.secondaryContainer,
+                        onClick = { onNavigateTo(Screen.KIT) }
+                    )
+
+                    if (user.role == UserRole.TEACHER || user.role == UserRole.ADMIN) {
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        ActionToggleRow(
                             title = "Teacher Roll Call",
-                            subtitle = "Check-in students during drills",
-                            icon = Icons.Rounded.Checklist,
-                            iconTint = MaterialTheme.colorScheme.primary,
+                            subtitle = "Class 10 A • 18 / 20 safe",
+                            icon = Icons.Rounded.HowToReg,
+                            iconTint = MaterialTheme.colorScheme.secondary,
+                            iconBg = MaterialTheme.colorScheme.secondaryContainer,
                             onClick = { onNavigateTo(Screen.ROLL_CALL) }
                         )
-                        if (user.role == UserRole.ADMIN) {
-                            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                            ActionListItem(
-                                title = "Admin Panel",
-                                subtitle = "Evacuation Command Hub",
-                                icon = Icons.Rounded.AdminPanelSettings,
-                                iconTint = MaterialTheme.colorScheme.error,
-                                onClick = { onNavigateTo(Screen.ADMIN) }
-                            )
-                        }
+                    }
+
+                    if (user.role == UserRole.ADMIN) {
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        ActionToggleRow(
+                            title = "Admin Evacuation Command Hub",
+                            subtitle = "Broadcast alerts & live monitoring",
+                            icon = Icons.Rounded.AdminPanelSettings,
+                            iconTint = MaterialTheme.colorScheme.error,
+                            iconBg = MaterialTheme.colorScheme.errorContainer,
+                            onClick = { onNavigateTo(Screen.ADMIN) }
+                        )
                     }
                 }
             }
         }
 
+        // Sign Out Action Button
         item {
-            Text(
-                text = "SYSTEM",
-                color = MaterialTheme.colorScheme.primary,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 0.8.sp,
-                modifier = Modifier.padding(top = 8.dp)
-            )
             Spacer(modifier = Modifier.height(8.dp))
-            Card(
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-            ) {
-                Column {
-                    ActionListItem(
-                        title = "Permissions & GPS Status",
-                        subtitle = "Manage location and notifications",
-                        icon = Icons.Rounded.GpsFixed,
-                        iconTint = MaterialTheme.colorScheme.primary,
-                        onClick = { /* Handle permissions */ }
-                    )
-                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                    ActionListItem(
-                        title = "Sync Offline Queue",
-                        subtitle = "All data synced",
-                        icon = Icons.Rounded.CloudSync,
-                        iconTint = MaterialTheme.colorScheme.primary,
-                        onClick = { /* Handle sync */ }
-                    )
-                }
-            }
-        }
-
-        item {
-            Spacer(modifier = Modifier.height(16.dp))
             OutlinedButton(
                 onClick = { showSignOutConfirm = true },
-                shape = RoundedCornerShape(16.dp),
+                shape = CircleShape,
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .height(52.dp)
             ) {
-                Text("Sign Out", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Icon(Icons.Rounded.Logout, contentDescription = "Sign Out", modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Sign Out of Account", fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -173,7 +250,7 @@ fun MoreScreen(
     if (showSignOutConfirm) {
         AlertDialog(
             onDismissRequest = { showSignOutConfirm = false },
-            title = { Text("Sign Out") },
+            title = { Text("Sign Out", fontWeight = FontWeight.Bold) },
             text = { Text("Are you sure you want to sign out of Emergency Direction?") },
             confirmButton = {
                 Button(
@@ -196,77 +273,12 @@ fun MoreScreen(
 }
 
 @Composable
-private fun ProfileCard(user: User) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(20.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.size(56.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        text = user.name.take(2).uppercase(),
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = user.name,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = user.email,
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Surface(
-                    color = when (user.role) {
-                        UserRole.STUDENT -> MaterialTheme.colorScheme.primaryContainer
-                        UserRole.TEACHER -> MaterialTheme.colorScheme.tertiaryContainer
-                        UserRole.ADMIN -> MaterialTheme.colorScheme.errorContainer
-                    },
-                    shape = RoundedCornerShape(8.dp)
-                ) {
-                    Text(
-                        text = "${user.role.label} · ${user.classId ?: "Academy"}",
-                        color = when (user.role) {
-                            UserRole.STUDENT -> MaterialTheme.colorScheme.onPrimaryContainer
-                            UserRole.TEACHER -> MaterialTheme.colorScheme.onTertiaryContainer
-                            UserRole.ADMIN -> MaterialTheme.colorScheme.onErrorContainer
-                        },
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ActionListItem(
+private fun ActionToggleRow(
     title: String,
     subtitle: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     iconTint: Color,
+    iconBg: Color,
     onClick: () -> Unit
 ) {
     Row(
@@ -277,24 +289,36 @@ private fun ActionListItem(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Surface(
-            shape = CircleShape,
-            color = iconTint.copy(alpha = 0.15f),
+            shape = RoundedCornerShape(12.dp),
+            color = iconBg,
             modifier = Modifier.size(40.dp)
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = icon,
-                    contentDescription = null,
+                    contentDescription = title,
                     tint = iconTint,
                     modifier = Modifier.size(20.dp)
                 )
             }
         }
-        Spacer(modifier = Modifier.width(16.dp))
+
+        Spacer(modifier = Modifier.width(14.dp))
+
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-            Text(text = subtitle, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text = title,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = subtitle,
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
+
         Icon(
             imageVector = Icons.Rounded.ChevronRight,
             contentDescription = "Navigate",
@@ -303,10 +327,64 @@ private fun ActionListItem(
     }
 }
 
+@Composable
+private fun SwitchToggleRow(
+    title: String,
+    subtitle: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    iconTint: Color,
+    iconBg: Color,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = iconBg,
+            modifier = Modifier.size(40.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = title,
+                    tint = iconTint,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.width(14.dp))
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = subtitle,
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange
+        )
+    }
+}
+
 @Preview(name = "1. Light Theme", showSystemUi = true)
 @Composable
 fun MoreScreenPreviewLight() {
-    com.team.emergencydirection.ui.theme.MaterialExpressiveTheme(themeMode = com.team.emergencydirection.ui.theme.AppThemeMode.LIGHT) {
+    MaterialExpressiveTheme(themeMode = AppThemeMode.LIGHT) {
         MoreScreen(
             user = com.team.emergencydirection.ui.preview.PreviewData.MockStudentUser,
             onNavigateTo = {},
@@ -318,7 +396,7 @@ fun MoreScreenPreviewLight() {
 @Preview(name = "2. Dark Theme", showSystemUi = true)
 @Composable
 fun MoreScreenPreviewDark() {
-    com.team.emergencydirection.ui.theme.MaterialExpressiveTheme(themeMode = com.team.emergencydirection.ui.theme.AppThemeMode.DARK) {
+    MaterialExpressiveTheme(themeMode = AppThemeMode.DARK) {
         MoreScreen(
             user = com.team.emergencydirection.ui.preview.PreviewData.MockAdminUser,
             onNavigateTo = {},

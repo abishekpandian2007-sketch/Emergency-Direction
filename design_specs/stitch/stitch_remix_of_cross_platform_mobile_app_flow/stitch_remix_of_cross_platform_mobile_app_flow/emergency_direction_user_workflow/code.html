@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emergency Direction — User Workflow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0F131F;
+      color: #DFE1F3;
+      padding: 28px 32px;
+      width: 2350px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #434653;
+    }
+    .title-group h1 {
+      font-family: 'Alatsi', sans-serif;
+      font-size: 28px;
+      font-weight: 400;
+      color: #DCE4F7;
+      letter-spacing: -0.3px;
+    }
+    .title-group p {
+      font-size: 14px;
+      color: #C3C6D5;
+      margin-top: 4px;
+    }
+    .platform-pills {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #181B27;
+      border: 1px solid #434653;
+      color: #DCE4F7;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dot-android { background: #82D7B7; }
+    .dot-ios { background: #8AA8FF; }
+
+    .flow-section {
+      background: #181B27;
+      border: 1px solid #434653;
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+    }
+    .flow-section:last-child { margin-bottom: 0; }
+    .flow-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .flow-badge {
+      font-family: 'Red Hat Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .badge-core { background: #1A2B56; color: #DBE1FF; }
+    .badge-tools { background: #092D24; color: #9DF4D2; }
+    .flow-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #DCE4F7;
+    }
+    .flow-sub {
+      font-size: 13px;
+      color: #C3C6D5;
+    }
+
+    .nodes-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .step-card {
+      flex: 1;
+      background: #1C1F2B;
+      border: 1px solid #434653;
+      border-radius: 12px;
+      padding: 14px 16px;
+      min-width: 0;
+    }
+    .step-card.sos {
+      background: #3E1012;
+      border-color: #930009;
+    }
+    .step-card.safe {
+      background: #092D24;
+      border-color: #006C52;
+    }
+    .step-card.alert {
+      background: #451A03;
+      border-color: #B45309;
+    }
+    .step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .step-num {
+      font-family: 'Red Hat Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: #8AA8FF;
+    }
+    .step-card.sos .step-num { color: #FF8A79; }
+    .step-card.safe .step-num { color: #82D7B7; }
+    .step-card.alert .step-num { color: #FBBF24; }
+    .step-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: #DFE1F3;
+      background: rgba(15,19,31,0.75);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .step-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: #DCE4F7;
+      margin-bottom: 4px;
+    }
+    .step-desc {
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: #C3C6D5;
+    }
+    .arrow {
+      font-size: 20px;
+      font-weight: 700;
+      color: #8D909F;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title-group">
+      <h1>Emergency Direction — End-to-End User Workflow</h1>
+      <p>Shared 9-screen safety &amp; evacuation architecture organized separately below for Android (Material 3) and iOS (SwiftUI)</p>
+    </div>
+    <div class="platform-pills">
+      <div class="pill"><span class="dot dot-android"></span>Android (Material 3) · 9 Screens</div>
+      <div class="pill"><span class="dot dot-ios"></span>iOS (SwiftUI) · 9 Screens</div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-label">
+      <span class="flow-badge badge-core">Flow 01</span>
+      <span class="flow-title">Core Tab &amp; Emergency Evacuation Flow</span>
+      <span class="flow-sub">— Primary 5-tab navigation for immediate hazard response</span>
+    </div>
+    <div class="nodes-row">
+      <div class="step-card">
+        <div class="step-top"><span class="step-num">01</span><span class="step-tag">Entry · Tab 1</span></div>
+        <div class="step-name">Home</div>
+        <div class="step-desc">Campus status, active hazard banner, RTK signal &amp; quick evacuation entry.</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step-card safe">
+        <div class="step-top"><span class="step-num">02</span><span class="step-tag">Wayfinding · Tab 2</span></div>
+        <div class="step-name">Safe Route</div>
+        <div class="step-desc">Turn-by-turn CORS/RTK evacuation path to nearest verified assembly point.</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step-card alert">
+        <div class="step-top"><span class="step-num">03</span><span class="step-tag">Live Feed · Tab 3</span></div>
+        <div class="step-name">Alerts</div>
+        <div class="step-desc">Real-time cyclone, flood &amp; blocked-corridor advisories with severity filter.</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step-card sos">
+        <div class="step-top"><span class="step-num">04</span><span class="step-tag">Critical · Tab 4</span></div>
+        <div class="step-name">Emergency SOS</div>
+        <div class="step-desc">One-tap distress beacon, live GPS coordinates, siren &amp; rescue dispatch.</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step-card">
+        <div class="step-top"><span class="step-num">05</span><span class="step-tag">Hub · Tab 5</span></div>
+        <div class="step-name">More</div>
+        <div class="step-desc">Gateway to teacher roll call, offline maps, emergency contacts &amp; first-aid.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-label">
+      <span class="flow-badge badge-tools">Flow 02</span>
+      <span class="flow-title">More Tools &amp; Preparedness Flow</span>
+      <span class="flow-sub">— Secondary workflows launched from the More hub</span>
+    </div>
+    <div class="nodes-row">
+      <div class="step-card safe">
+        <div class="step-top"><span class="step-num">06</span><span class="step-tag">From More</span></div>
+        <div class="step-name">Teacher Roll Call</div>
+        <div class="step-desc">Verify student headcount at assembly zones and flag missing individuals.</div>
+      </div>
+      <div class="arrow">•</div>
+      <div class="step-card">
+        <div class="step-top"><span class="step-num">07</span><span class="step-tag">From More</span></div>
+        <div class="step-name">Offline Maps</div>
+        <div class="step-desc">Download &amp; manage cached campus sector tiles for zero-connectivity zones.</div>
+      </div>
+      <div class="arrow">•</div>
+      <div class="step-card">
+        <div class="step-top"><span class="step-num">08</span><span class="step-tag">From More</span></div>
+        <div class="step-name">Emergency Contacts</div>
+        <div class="step-desc">One-tap calling to campus security, fire, medical &amp; local rescue teams.</div>
+      </div>
+      <div class="arrow">•</div>
+      <div class="step-card alert">
+        <div class="step-top"><span class="step-num">09</span><span class="step-tag">From More</span></div>
+        <div class="step-name">First-Aid Guide</div>
+        <div class="step-desc">Offline step-by-step trauma, CPR, shock &amp; flood-injury triage cards.</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
