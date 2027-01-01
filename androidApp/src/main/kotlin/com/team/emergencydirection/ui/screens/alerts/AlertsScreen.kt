@@ -9,10 +9,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.Circle
-import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.Directions
+import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material.icons.rounded.Landscape
+import androidx.compose.material.icons.rounded.Thunderstorm
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -30,18 +32,14 @@ import com.team.emergencydirection.ui.theme.AppThemeMode
 import com.team.emergencydirection.ui.theme.MaterialExpressiveTheme
 
 enum class AlertFilter(val label: String) {
-    ALL("All Alerts"),
+    ALL("All"),
     CRITICAL("Critical"),
-    DRILLS("Drills"),
-    RESOLVED("Resolved")
+    DRILLS("Drills")
 }
 
 /**
  * Material 3 Expressive Alerts Screen.
- * Features:
- * - Expressive filter chip row with counts.
- * - Hero pinned critical alert banner.
- * - Redesigned alert cards with tonal surfaces, severity badges, vector icons, and unread indicators.
+ * Matches Stitch export spec `android_alerts_material_3` perfectly.
  */
 @Composable
 fun AlertsScreen(
@@ -49,320 +47,314 @@ fun AlertsScreen(
     onSelectAlert: (DisasterAlert) -> Unit
 ) {
     var selectedFilter by remember { mutableStateOf(AlertFilter.ALL) }
+    var isAllAcknowledged by remember { mutableStateOf(false) }
 
-    val filteredAlerts = remember(alerts, selectedFilter) {
-        when (selectedFilter) {
-            AlertFilter.ALL -> alerts
-            AlertFilter.CRITICAL -> alerts.filter { it.severity == SeverityLevel.RED && it.isActive }
-            AlertFilter.DRILLS -> alerts.filter { it.title.contains("Drill", ignoreCase = true) }
-            AlertFilter.RESOLVED -> alerts.filter { !it.isActive }
-        }
-    }
-
-    val criticalAlerts = remember(alerts) {
-        alerts.filter { it.severity == SeverityLevel.RED && it.isActive }
-    }
+    val activeCount = if (isAllAcknowledged) 0 else alerts.count { it.isActive }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = "DISASTER ALERTS & NOTICES",
-                color = MaterialTheme.colorScheme.primary,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 0.8.sp
-            )
-            Text(
-                text = "Campus Emergency Bulletin",
-                color = MaterialTheme.colorScheme.onBackground,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Black,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
-
-            // Filter Chips Row
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 16.dp)
-            ) {
-                AlertFilter.entries.forEach { filter ->
-                    val count = when (filter) {
-                        AlertFilter.ALL -> alerts.size
-                        AlertFilter.CRITICAL -> alerts.count { it.severity == SeverityLevel.RED && it.isActive }
-                        AlertFilter.DRILLS -> alerts.count { it.title.contains("Drill", ignoreCase = true) }
-                        AlertFilter.RESOLVED -> alerts.count { !it.isActive }
-                    }
-
-                    FilterChip(
-                        selected = selectedFilter == filter,
-                        onClick = { selectedFilter = filter },
-                        label = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(filter.label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                if (count > 0 && filter == AlertFilter.CRITICAL) {
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Surface(
-                                        color = MaterialTheme.colorScheme.error,
-                                        shape = CircleShape,
-                                        modifier = Modifier.size(16.dp)
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Text(count.toString(), color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                                        }
-                                    }
-                                }
-                            }
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    )
-                }
-            }
-        }
-
-        LazyColumn(
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 100.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxSize()
+        // Top App Bar Header
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Pinned Hero Critical Alert Banner (Only shows in 'All' or 'Critical' if active)
-            if (criticalAlerts.isNotEmpty() && (selectedFilter == AlertFilter.ALL || selectedFilter == AlertFilter.CRITICAL)) {
-                item {
-                    Text(
-                        text = "URGENT ACTION REQUIRED",
-                        color = MaterialTheme.colorScheme.error,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(bottom = 8.dp)
-                    )
-                    criticalAlerts.take(1).forEach { alert ->
-                        HeroAlertCard(alert, onClick = { onSelectAlert(alert) })
-                    }
-                    Spacer(modifier = Modifier.height(12.dp))
-                }
-            }
-
-            if (filteredAlerts.isEmpty()) {
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 40.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(
-                                imageVector = Icons.Rounded.Info,
-                                contentDescription = "Empty",
-                                tint = MaterialTheme.colorScheme.surfaceVariant,
-                                modifier = Modifier.size(64.dp)
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Text(
-                                text = "No matching notices",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-                }
-            } else {
-                item {
-                    Text(
-                        text = if (selectedFilter == AlertFilter.ALL) "ALL ALERTS" else selectedFilter.label.uppercase(),
-                        color = MaterialTheme.colorScheme.primary,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(bottom = 4.dp)
-                    )
-                }
-
-                // Exclude the pinned hero alert from the general list if we are showing 'All'
-                val listAlerts = if (selectedFilter == AlertFilter.ALL && criticalAlerts.isNotEmpty()) {
-                    filteredAlerts.filter { it.alertId != criticalAlerts.first().alertId }
-                } else {
-                    filteredAlerts
-                }
-
-                items(listAlerts) { alert ->
-                    StandardAlertCard(alert, onClick = { onSelectAlert(alert) })
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun HeroAlertCard(alert: DisasterAlert, onClick: () -> Unit) {
-    Card(
-        onClick = onClick,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-        shape = RoundedCornerShape(24.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                Text(
+                    text = "Alerts",
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+
                 Surface(
-                    color = MaterialTheme.colorScheme.error,
-                    shape = RoundedCornerShape(8.dp)
+                    color = MaterialTheme.colorScheme.tertiaryContainer,
+                    shape = CircleShape
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
-                        Icon(Icons.Rounded.ErrorOutline, contentDescription = "Critical", tint = Color.White, modifier = Modifier.size(14.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.tertiary)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = alert.severity.label,
-                            color = Color.White,
-                            fontSize = 10.sp,
+                            text = "$activeCount active",
+                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                            fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
                 }
-
-                Text(
-                    text = alert.timestamp,
-                    color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.7f),
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                text = alert.title,
-                color = MaterialTheme.colorScheme.onErrorContainer,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Black
-            )
-
-            Text(
-                text = alert.description,
-                color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.9f),
-                fontSize = 13.sp,
-                maxLines = 2,
-                modifier = Modifier.padding(top = 4.dp, bottom = 16.dp)
-            )
-
-            Surface(
-                color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.15f),
-                shape = CircleShape
+            OutlinedButton(
+                onClick = { isAllAcknowledged = true },
+                shape = CircleShape,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                ) {
-                    Text(
-                        text = "Read Critical Instructions",
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Icon(Icons.Rounded.ChevronRight, contentDescription = "View", tint = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.size(16.dp))
-                }
+                Icon(Icons.Rounded.DoneAll, contentDescription = "Mark read", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("Mark read", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
             }
         }
-    }
-}
 
-@Composable
-private fun StandardAlertCard(alert: DisasterAlert, onClick: () -> Unit) {
-    Card(
-        onClick = onClick,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
+        // Filter Chips Row
         Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.Top
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp)
         ) {
-            // Severity Icon Badge
-            val badgeColor = when {
-                !alert.isActive -> Color(0xFF10B981) // Green (Resolved)
-                alert.severity == SeverityLevel.RED -> MaterialTheme.colorScheme.error
-                alert.severity == SeverityLevel.ORANGE -> Color(0xFFF59E0B) // Amber
-                else -> MaterialTheme.colorScheme.primary
-            }
-
-            val badgeIcon = when {
-                !alert.isActive -> Icons.Rounded.Info
-                alert.title.contains("Drill", ignoreCase = true) -> Icons.Rounded.Campaign
-                alert.severity == SeverityLevel.RED -> Icons.Rounded.ErrorOutline
-                else -> Icons.Rounded.WarningAmber
-            }
-
-            Surface(
-                color = badgeColor.copy(alpha = 0.15f),
-                shape = CircleShape,
-                modifier = Modifier.size(44.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(imageVector = badgeIcon, contentDescription = "Severity", tint = badgeColor, modifier = Modifier.size(22.dp))
-                }
-            }
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = if (alert.isActive) "Active Notice" else "Resolved",
-                        color = if (alert.isActive) badgeColor else MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp
+            AlertFilter.entries.forEach { filter ->
+                FilterChip(
+                    selected = selectedFilter == filter,
+                    onClick = { selectedFilter = filter },
+                    label = { Text(filter.label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
                     )
+                )
+            }
+        }
 
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (alert.isActive) {
-                            Icon(Icons.Rounded.Circle, contentDescription = "Unread", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(8.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
+        Spacer(modifier = Modifier.height(8.dp))
+
+        LazyColumn(
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 120.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxSize()
+        ) {
+            // Priority Alert Card
+            item {
+                Card(
+                    onClick = { onSelectAlert(alerts.firstOrNull() ?: com.team.emergencydirection.ui.preview.PreviewData.MockCriticalAlert) },
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.4f)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Surface(
+                                    color = MaterialTheme.colorScheme.tertiary,
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.size(40.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(Icons.Rounded.Warning, contentDescription = "Warning", tint = MaterialTheme.colorScheme.onTertiary, modifier = Modifier.size(20.dp))
+                                    }
+                                }
+                                Column {
+                                    Text(
+                                        text = alerts.firstOrNull()?.title ?: "Flood warning",
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = "Critical • 2 min ago • Main Campus",
+                                        fontSize = 11.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+
+                            Surface(
+                                color = MaterialTheme.colorScheme.tertiary,
+                                shape = CircleShape
+                            ) {
+                                Text(
+                                    text = "Live",
+                                    color = MaterialTheme.colorScheme.onTertiary,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                )
+                            }
                         }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
                         Text(
-                            text = alert.timestamp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 11.sp
+                            text = alerts.firstOrNull()?.description ?: "River View corridor flooded. Follow green markers to Assembly Area A.",
+                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Button(
+                                onClick = { onSelectAlert(alerts.firstOrNull() ?: com.team.emergencydirection.ui.preview.PreviewData.MockCriticalAlert) },
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary),
+                                shape = CircleShape,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(Icons.Rounded.Directions, contentDescription = "Route", tint = MaterialTheme.colorScheme.onTertiary, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("View Route", color = MaterialTheme.colorScheme.onTertiary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            }
+
+                            OutlinedButton(
+                                onClick = { isAllAcknowledged = true },
+                                shape = CircleShape,
+                                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                            ) {
+                                Text("Acknowledge", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface)
+                            }
+                        }
                     }
                 }
+            }
 
-                Spacer(modifier = Modifier.height(4.dp))
+            // Tonal Feed Items
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Surface(
+                                color = Color(0xFF451A03),
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.size(40.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Rounded.Thunderstorm, contentDescription = "Cyclone", tint = Color(0xFFFEF3C7), modifier = Modifier.size(20.dp))
+                                }
+                            }
+                            Column {
+                                Text("Cyclone advisory", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                Text("High • 1 hour ago", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
 
-                Text(
-                    text = alert.title,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                        Surface(
+                            color = Color(0xFF451A03),
+                            shape = CircleShape
+                        ) {
+                            Text("High", color = Color(0xFFFEF3C7), fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                        }
+                    }
+                }
+            }
 
-                Text(
-                    text = alert.description,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 13.sp,
-                    maxLines = 2,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.size(40.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Rounded.Campaign, contentDescription = "Drill", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                                }
+                            }
+                            Column {
+                                Text("Earthquake drill", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                Text("Scheduled • 10:00 AM", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+
+                        Surface(
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            shape = CircleShape
+                        ) {
+                            Text("Drill", color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                        }
+                    }
+                }
+            }
+
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.size(40.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Rounded.Landscape, contentDescription = "Landslide", tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(20.dp))
+                                }
+                            }
+                            Column {
+                                Text("Landslide watch", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                Text("Low • Yesterday", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+
+                        Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            shape = CircleShape
+                        ) {
+                            Text("Low", color = MaterialTheme.colorScheme.onSecondaryContainer, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                        }
+                    }
+                }
             }
         }
     }
