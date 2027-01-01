@@ -46,6 +46,7 @@ import com.team.emergencydirection.ui.screens.alerts.AlertDetailScreen
 import com.team.emergencydirection.ui.screens.alerts.AlertsScreen
 import com.team.emergencydirection.ui.screens.contacts.EmergencyContactsScreen
 import com.team.emergencydirection.ui.screens.firstaid.FirstAidScreen
+import com.team.emergencydirection.ui.screens.home.HomeScreen
 import com.team.emergencydirection.ui.screens.kit.EmergencyKitScreen
 import com.team.emergencydirection.ui.screens.more.MoreScreen
 import com.team.emergencydirection.ui.screens.more.OfflineMapsScreen
@@ -472,7 +473,8 @@ fun App(
                                         coroutineScope.launch { pagerState.animateScrollToPage(2) }
                                     },
                                     onNavigateToKit = { currentScreen = Screen.KIT },
-                                    onNavigateToFirstAid = { currentScreen = Screen.FIRST_AID }
+                                    onNavigateToFirstAid = { currentScreen = Screen.FIRST_AID },
+                                    onNavigateToRollCall = { currentScreen = Screen.ROLL_CALL }
                                 )
                                 1 -> AlertsScreen(
                                     alerts = activeAlerts,
